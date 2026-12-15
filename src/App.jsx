@@ -12,6 +12,7 @@ import MasterTailorPage from './pages/MasterTailorPage';
 import CommunityPage from './pages/CommunityPage';
 import TemplatesPage from './pages/TemplatesPage';
 import ProjectsPage from './pages/ProjectsPage';
+import ConnectionDiagnosticsPage from './pages/ConnectionDiagnosticsPage';
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/community" element={<CommunityPage />} />
               <Route path="/templates" element={<TemplatesPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/diagnostics" element={<ConnectionDiagnosticsPage />} />
               <Route path="*" element={<Navigate to="/cad" replace />} />
             </Routes>
           </AppShell>

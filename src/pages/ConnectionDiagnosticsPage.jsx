@@ -67,10 +67,7 @@ export default function ConnectionDiagnosticsPage() {
       try {
         workerResponse = await withTimeout(fetch(DECONSTRUCT_URL, {
           method: 'OPTIONS',
-          headers: {
-            'Access-Control-Request-Method': 'POST',
-            'Access-Control-Request-Headers': 'content-type, authorization',
-          },
+          // The browser supplies Access-Control-Request-* automatically for preflight.
           cache: 'no-store',
         }));
         if (!workerResponse.ok && workerResponse.status !== 204) {

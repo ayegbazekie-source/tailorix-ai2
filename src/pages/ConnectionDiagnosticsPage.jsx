@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowLeft, CheckCircle2, CircleAlert, Clock3, ExternalLink, Loader2, RefreshCw, Wifi, XCircle } from 'lucide-react';
+import { Activity, ArrowLeft, CheckCircle2, Clock3, ExternalLink, Loader2, RefreshCw, Wifi, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { checkSupabaseConnection, isSupabaseConfigured } from '../services/supabaseClient';
 

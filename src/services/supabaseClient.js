@@ -16,9 +16,30 @@ const supabaseAnonKey = getEnvVar('VITE_SUPABASE_ANON_KEY');
 const isConfigured = Boolean(
   supabaseUrl &&
   supabaseAnonKey &&
-  supabaseUrl.startsWith('http') &&
+  supabaseUrl.startsWith('https://') &&
   !supabaseUrl.includes('placeholder')
 );
+
+export const isSupabaseConfigured = () => isConfigured;
+
+// This health check verifies the deployed Supabase Auth service without exposing the public key in the UI.
+export const checkSupabaseConnection = async () => {
+  if (!isConfigured) {
+    return { ok: false, status: 0, message: 'Supabase URL or public key is not configured.' };
+  }
+
+  const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/auth/v1/health`, {
+    method: 'GET',
+    headers: { apikey: supabaseAnonKey },
+    cache: 'no-store',
+  });
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    message: response.ok ? undefined : `Supabase Auth health check returned HTTP ${response.status}.`,
+  };
+};
 
 export const invokeDeconstructGateway = async (options) => {
   try {
@@ -110,4 +131,3 @@ if (!client) {
 }
 
 export const supabase = client;
-

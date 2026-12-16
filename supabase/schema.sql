@@ -19,6 +19,7 @@ create index if not exists deconstructions_user_created_idx
   on public.deconstructions (user_id, created_at desc);
 
 alter table public.deconstructions enable row level security;
+grant select, insert on public.deconstructions to authenticated;
 
 drop policy if exists "Tailors can read their own deconstructions" on public.deconstructions;
 create policy "Tailors can read their own deconstructions"

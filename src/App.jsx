@@ -1,33 +1,38 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { AppShell } from './components/ui/AppShell';
-import { AuthPage, DashboardPage, NewDeconstructionPage, DeconstructionBoardPage } from './pages/StudioPages';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './index.css';
+import { AuthProvider } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
+import { AppShell } from './components/ui/AppShell';
 
-function Protected({ children }) {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="app-loading"><span className="spinner" /> Preparing your atelier…</div>;
-  return user ? children : <Navigate to="/login" replace />;
-}
-
-function PublicOnly({ children }) {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="app-loading"><span className="spinner" /> Preparing your atelier…</div>;
-  return user ? <Navigate to="/studio" replace /> : children;
-}
-
-function AppRoutes() {
-  return <Routes>
-    <Route path="/login" element={<PublicOnly><AuthPage /></PublicOnly>} />
-    <Route path="/" element={<Protected><Navigate to="/studio" replace /></Protected>} />
-    <Route path="/studio" element={<Protected><AppShell><DashboardPage /></AppShell></Protected>} />
-    <Route path="/new" element={<Protected><AppShell><NewDeconstructionPage /></AppShell></Protected>} />
-    <Route path="/deconstructions/:id" element={<Protected><AppShell><DeconstructionBoardPage /></AppShell></Protected>} />
-    <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>;
-}
+import DeconstructPage from './pages/DeconstructPage';
+import StudioCanvasPage from './pages/StudioCanvasPage';
+import CADWorkbenchPage from './pages/CADWorkbenchPage';
+import MasterTailorPage from './pages/MasterTailorPage';
+import CommunityPage from './pages/CommunityPage';
+import TemplatesPage from './pages/TemplatesPage';
+import ProjectsPage from './pages/ProjectsPage';
 
 export default function App() {
-  return <AuthProvider><BrowserRouter><AppRoutes /></BrowserRouter></AuthProvider>;
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<Navigate to="/cad" replace />} />
+              <Route path="/cad" element={<CADWorkbenchPage />} />
+              <Route path="/deconstruct" element={<DeconstructPage />} />
+              <Route path="/studio" element={<StudioCanvasPage />} />
+              <Route path="/tutor" element={<MasterTailorPage />} />
+              <Route path="/community" element={<CommunityPage />} />
+              <Route path="/templates" element={<TemplatesPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="*" element={<Navigate to="/cad" replace />} />
+            </Routes>
+          </AppShell>
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
+  );
 }

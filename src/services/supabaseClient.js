@@ -13,12 +13,14 @@ const getEnvVar = (key) => {
 const supabaseUrl = getEnvVar('VITE_SUPABASE_URL');
 const supabaseAnonKey = getEnvVar('VITE_SUPABASE_ANON_KEY');
 
-const isConfigured = Boolean(
+export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
   supabaseAnonKey &&
-  supabaseUrl.startsWith('http') &&
+  supabaseUrl.startsWith('https://') &&
   !supabaseUrl.includes('placeholder')
 );
+
+const isConfigured = isSupabaseConfigured;
 
 export const invokeDeconstructGateway = async (options) => {
   try {
@@ -50,7 +52,7 @@ export const invokeDeconstructGateway = async (options) => {
         }
         return { data: result, error: null };
       } catch (importErr) {
-        // Fall through
+        // Fall through to the original request error.
       }
     }
     return { data: null, error: err };
@@ -72,7 +74,9 @@ const createFunctionsInterceptor = (originalFunctions) => ({
 let client = null;
 if (isConfigured) {
   try {
-    client = createClient(supabaseUrl, supabaseAnonKey);
+    client = createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    });
     const interceptor = createFunctionsInterceptor(client.functions);
     Object.defineProperty(client, 'functions', {
       get: () => interceptor,
@@ -93,21 +97,83 @@ if (!client) {
         data: { subscription: { unsubscribe: () => {} } },
       }),
       signInWithPassword: async () => ({ data: null, error: new Error('Supabase credentials not configured') }),
+      signUp: async () => ({ data: null, error: new Error('Supabase credentials not configured') }),
       signOut: async () => ({ error: null }),
     },
     from: () => ({
       select: () => ({
         eq: () => ({
+          order: async () => ({ data: [], error: null }),
           single: async () => ({ data: null, error: null }),
         }),
+        order: async () => ({ data: [], error: null }),
+        single: async () => ({ data: null, error: null }),
       }),
-      insert: async () => ({ data: null, error: null }),
+      insert: async () => ({ data: null, error: new Error('Supabase credentials not configured') }),
       update: async () => ({ data: null, error: null }),
       delete: async () => ({ data: null, error: null }),
     }),
+    storage: { from: () => ({
+      upload: async () => ({ data: null, error: new Error('Supabase credentials not configured') }),
+      getPublicUrl: () => ({ data: { publicUrl: '' } }),
+    }) },
     functions: dummyInterceptor,
   };
 }
 
 export const supabase = client;
 
+const configuredApiUrl = (getEnvVar('VITE_API_URL') || '').replace(/\/$/, '');
+export const API_BASE_URL =
+  !configuredApiUrl || configuredApiUrl === 'https://workers.dev'
+    ? 'https://tailorix-intelligence.dkadristailoringservice.workers.dev'
+    : configuredApiUrl;
+
+export async function createDeconstruction({ garmentType, measurements, tailoringRules, image }) {
+  const response = await fetch(`${API_BASE_URL}/api/v1/deconstruct`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ garmentType, measurements, tailoringRules, image }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload?.error?.message || payload?.message || `Deconstruction failed (HTTP ${response.status}).`);
+  }
+  if (!Array.isArray(payload.pieces)) {
+    throw new Error('The API response did not include pattern pieces. Please try again.');
+  }
+  return payload;
+}
+
+export async function uploadGarmentPhoto(file, userId) {
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from('garment-uploads').upload(path, file, {
+    cacheControl: '3600', upsert: false, contentType: file.type || 'image/jpeg',
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('garment-uploads').getPublicUrl(path);
+  if (!data?.publicUrl) throw new Error('Photo uploaded, but its public URL could not be created.');
+  return data.publicUrl;
+}
+
+export async function saveDeconstruction(record) {
+  const { data, error } = await supabase.from('deconstructions').insert(record).select('*').single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getDeconstructions(userId) {
+  const { data, error } = await supabase.from('deconstructions')
+    .select('id,user_id,garment_type,measurements,tailoring_rules,original_image_url,pieces,reconstruction_svg,cutting_table_svg,construction_guide,created_at')
+    .eq('user_id', userId).order('created_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
+export async function getDeconstruction(id, userId) {
+  const { data, error } = await supabase.from('deconstructions')
+    .select('*').eq('id', id).eq('user_id', userId).single();
+  if (error) throw error;
+  return data;
+}

@@ -24,6 +24,20 @@ function normalizeDeconstruction(raw = {}) {
   const guide = Array.isArray(source.constructionGuide) ? source.constructionGuide : Array.isArray(source.construction_guide) ? source.construction_guide : [];
   return {...source,garment_type:source.garment_type || source.garmentType || 'Garment deconstruction',original_image_url:source.original_image_url || source.originalImageUrl || '',pieces,reconstruction_svg:source.reconstruction_svg ?? source.reconstructionSvg ?? '',cutting_table_svg:source.cutting_table_svg ?? source.cuttingTableSvg ?? '',construction_guide:guide.filter(x=>typeof x==='string')};
 }
+function normalizeVisionAnalysis(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const garment = source.detectedGarment ?? source.garmentType ?? source.garment_type?.value ?? source.garment_type ?? '';
+  const construction = source.constructionDetails ?? source.silhouetteSummary ?? source.construction_clues ?? source.construction_notes ?? [];
+  const rawPieces = source.pieces ?? source.pattern_piece_inventory?.pieces ?? source.likely_pattern_piece_hints ?? [];
+  const visionPieces = Array.isArray(rawPieces) ? rawPieces.map(piece => {
+    if (typeof piece === 'string') return piece;
+    if (!piece || typeof piece !== 'object') return '';
+    return { ...piece, name: piece.name ?? piece.piece_name ?? piece.piece ?? piece.component, qty: piece.qty ?? piece.quantity ?? piece.likely_quantity, cuttingNotes: piece.cuttingNotes ?? piece.cutting_notes ?? piece.notes ?? piece.evidence };
+  }).filter(Boolean) : [];
+  const visionConstruction = Array.isArray(construction) ? construction : construction ? [String(construction)] : [];
+  const visionGarment = typeof garment === 'string' ? garment : garment?.name ?? garment?.value ?? garment?.type ?? '';
+  return { ...source, visionGarment, visionConstruction, visionPieces };
+}
 function dateLabel(value){return value ? new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : 'Recently saved';}
 function safeSvg(markup){
   if(!markup || typeof markup!=='string') return '';
@@ -38,7 +52,7 @@ export function NewDeconstructionPage(){
   const [analysis,setAnalysis]=useState(null);const [analysisBusy,setAnalysisBusy]=useState(false);const [analysisError,setAnalysisError]=useState('');const [tailorNotes,setTailorNotes]=useState('');
   const [busy,setBusy]=useState(false);const [stage,setStage]=useState('');const [error,setError]=useState('');
   useEffect(()=>{if(!file){setPreview('');return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
-  const runAnalysis=async(url,notes='')=>{setAnalysisBusy(true);setAnalysisError('');try{const result=await analyzeGarment(url,notes);setAnalysis(result);return result}catch(e){setAnalysisError(e.message||'Vision analysis could not be completed.');return null}finally{setAnalysisBusy(false)}};
+  const runAnalysis=async(url,notes='')=>{setAnalysisBusy(true);setAnalysisError('');setAnalysis(null);try{const result=await analyzeGarment(url,notes);setAnalysis(normalizeVisionAnalysis(result));return result}catch(e){setAnalysisError(e.message||'Vision analysis could not be completed.');return null}finally{setAnalysisBusy(false)}};
   const onSelectImage=async(nextFile)=>{setFile(nextFile);setAnalysis(null);setImageUrl('');setAnalysisError('');setTailorNotes('');if(!nextFile)return;if(!isSupabaseConfigured){setAnalysisError('Supabase is not configured.');return;}setAnalysisBusy(true);try{const uploaded=await uploadGarmentPhoto(nextFile,user.id);setImageUrl(uploaded);await runAnalysis(uploaded)}catch(e){setAnalysisError(e.message||'Unable to upload or analyze this photo.');setAnalysisBusy(false)}};
   const reanalyze=()=>imageUrl&&runAnalysis(imageUrl,tailorNotes);
   const addCustomField=()=>{const label=newField.trim();if(!label)return;const key='custom_'+label.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+Date.now();setCustomFields(v=>[...v,{key,label}]);setMeasurements(v=>({...v,[key]:''}));setNewField('')};
@@ -52,17 +66,18 @@ export function NewDeconstructionPage(){
     }catch(e){setError(e.message||'Deconstruction failed.');setBusy(false)}
   };
   if(busy)return <div className="panel loading-panel"><span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stage}</h2><p>Your image analysis and tailor notes are being used to prepare the board.</p></div>;
-  const inventory=analysis?.pattern_piece_inventory?.pieces||analysis?.likely_pattern_piece_hints||[];
-  const garmentName=analysis?.garment_type?.value||analysis?.garmentType||'Garment not yet identified';
-  const notes=analysis?.construction_clues||analysis?.construction_notes||[];
+  const inventory=analysis?.visionPieces||[];
+  const garmentName=analysis?.visionGarment||'Garment not yet identified';
+  const notes=analysis?.visionConstruction||[];
   return <div><div className="page-heading"><div><Link to="/studio" className="muted" style={{fontSize:12,display:'inline-flex',gap:6,alignItems:'center'}}><ArrowLeft size={14}/> Back to studio</Link><span className="eyebrow" style={{display:'block',marginTop:18}}>New study · 01</span><h1>Garment deconstruction</h1><p>Upload a reference, review the AI vision breakdown, then refine it with your tailoring knowledge.</p></div></div>
     <form onSubmit={submit}><div className="form-layout">
       <section className="panel"><h2>01 · Garment reference</h2><label className="upload-box" htmlFor="garment-reference-file"><input id="garment-reference-file" className="upload-file-input" type="file" accept="image/*" onChange={e=>onSelectImage(e.target.files?.[0]||null)}/>{preview?<img src={preview} alt="Garment preview"/>:<div><UploadCloud size={27} color="#a1844c"/><strong>Choose a garment photo</strong><span>Tap to use your camera or select an image from your gallery.</span></div>}</label>
-        {analysisBusy&&<div className="analysis-status"><span className="spinner"/> Uploading image and analyzing garment…</div>}
-        {analysisError&&<div className="error-banner">{analysisError}</div>}
-        {analysis&&<section className="vision-card"><div className="vision-card-head"><span className="eyebrow">Tailorix · Vision AI</span><span className="badge">AI analysis</span></div><h3>AI Vision Garment Breakdown</h3><h4>{garmentName}</h4><p className="vision-category">{analysis.category||analysis.garment_type?.confidence&&`Identification confidence: ${analysis.garment_type.confidence}`}</p>
-          <h5>Construction notes</h5>{notes.length?<ul>{notes.map((n,i)=><li key={i}><strong>{n.feature||'Observation'}:</strong> {n.observation||n.notes||String(n)}</li>)}</ul>:<p>{analysis.construction_notes||'No specific construction notes were returned.'}</p>}
-          <h5>Initial pattern-piece list</h5>{inventory.length?<ul>{inventory.map((p,i)=><li key={i}><strong>{p.piece_name||p.piece||p.component||'Pattern piece'}</strong>{(p.quantity??p.likely_quantity)!==undefined&&<span> · Qty {p.quantity??p.likely_quantity??'Unconfirmed'}</span>}<small>{p.evidence||p.reason||p.role||p.notes||p.evidence_status||''}</small></li>)}</ul>:<p>No preliminary pieces were identified.</p>}
+        {imageUrl&&<section className="vision-card"><div className="vision-card-head"><span className="eyebrow">Tailorix · Vision AI</span><span className="badge">AI analysis</span></div><h3>AI Vision Garment Breakdown</h3>
+          {analysisBusy?<div className="analysis-status" role="status"><span className="spinner"/> Groq Vision analyzing garment...</div>:analysisError?<div className="error-banner" role="alert">{analysisError}</div>:<>
+            <h4>{garmentName}</h4><p className="vision-category">{analysis?.category||(analysis?.garment_type?.confidence?`Identification confidence: ${analysis.garment_type.confidence}`:'')}</p>
+            <h5>Construction notes</h5>{notes.length?<ul>{notes.map((n,i)=><li key={i}>{typeof n==='string'?n:<><strong>{n.feature||n.title||'Observation'}:</strong> {n.observation||n.notes||n.detail||JSON.stringify(n)}</>}</li>)}</ul>:<p>{analysis?.constructionDetails||analysis?.silhouetteSummary||'No specific construction notes were returned.'}</p>}
+            <h5>Initial pattern-piece list</h5>{inventory.length?<ul>{inventory.map((p,i)=>typeof p==='string'?<li key={i}>{p}</li>:<li key={i}><strong>{p.name||p.piece_name||p.piece||p.component||'Pattern piece'}</strong>{(p.qty??p.quantity??p.likely_quantity)!==undefined&&<span> · Qty {p.qty??p.quantity??p.likely_quantity}</span>}<small>{p.cuttingNotes||p.cutting_notes||p.evidence||p.reason||p.role||p.notes||''}</small></li>)}</ul>:<p>No preliminary pieces were identified.</p>}
+          </>}
           <div className="field vision-notes"><label>Tailor’s Reference &amp; Correction Notes</label><textarea rows="4" value={tailorNotes} onChange={e=>setTailorNotes(e.target.value)} placeholder="Correct the garment type, point out hidden panels, specify construction methods, or add details Groq should consider…"/></div>
           <button className="secondary-button" type="button" onClick={reanalyze} disabled={analysisBusy||!tailorNotes.trim()}><RefreshCw size={15}/> Re-analyze with my notes</button>
         </section>}

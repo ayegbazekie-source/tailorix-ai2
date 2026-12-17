@@ -16,14 +16,14 @@ export const invokeDeconstructGateway = async (options) => {
     if (typeof window === 'undefined') endpoint = `http://127.0.0.1:${process.env.PORT || 3000}/api/deconstruct-garment`;
     const res = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(options?.body || {})});
     const data = await res.json();
-    if (!res.ok || data.success === false) return {data,error:new Error(data?.error?.message || data?.message || `HTTP ${res.status} from /api/deconstruct-garment`)};
+    if (!res.ok || data.success === false) return {data,error:new Error(data?.message || (typeof data?.error === 'string' ? data.error : data?.error?.message) || `HTTP ${res.status} from /api/deconstruct-garment`)};
     return {data,error:null};
   } catch (err) {
     if (typeof window === 'undefined') {
       try {
         const {handleDeconstructRequest}=await import('../../server/deconstructGateway.ts');
         const result=await handleDeconstructRequest(options?.body || {});
-        if(!result.success)return {data:result,error:new Error(result.error?.message || 'Gateway error')};
+        if(!result.success)return {data:result,error:new Error(result.message || (typeof result.error === 'string' ? result.error : result.error?.message) || 'Gateway error')};
         return {data:result,error:null};
       } catch (importErr) { /* Fall through to the original request error. */ }
     }
@@ -76,7 +76,7 @@ export const API_BASE_URL=!configuredApiUrl||configuredApiUrl==='https://workers
 
 async function readApiResponse(response,label){
   const payload=await response.json().catch(()=>({}));
-  const apiError=typeof payload?.error==='string'?payload.error:payload?.error?.message||payload?.message;
+  const apiError=payload?.message||(typeof payload?.error==='string'?payload.error:payload?.error?.message);
   if(!response.ok||payload?.success===false||payload?.error)throw new Error(apiError||`${label} failed (HTTP ${response.status}).`);
   return payload;
 }

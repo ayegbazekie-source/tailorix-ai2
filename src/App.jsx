@@ -2,7 +2,8 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppShell } from './components/ui/AppShell';
-import { AuthPage, DashboardPage, NewDeconstructionPage, DeconstructionBoardPage } from './pages/StudioPages';
+import { AuthPage, DashboardPage } from './pages/StudioPages';
+import { NewDeconstructionPage, DeconstructionBoardPage } from './pages/InteractiveWorkflow';
 import './index.css';
 
 class AppErrorBoundary extends React.Component {

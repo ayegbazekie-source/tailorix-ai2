@@ -76,7 +76,8 @@ export const API_BASE_URL=!configuredApiUrl||configuredApiUrl==='https://workers
 
 async function readApiResponse(response,label){
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload?.error?.message||payload?.message||`${label} failed (HTTP ${response.status}).`);
+  const apiError=typeof payload?.error==='string'?payload.error:payload?.error?.message||payload?.message;
+  if(!response.ok||payload?.success===false||payload?.error)throw new Error(apiError||`${label} failed (HTTP ${response.status}).`);
   return payload;
 }
 export async function analyzeGarment(image,tailorNotes=''){

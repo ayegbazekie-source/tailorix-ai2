@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, Expand, Plus, Sparkles, UploadCloud, X, RefreshCw, PencilLine } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import './InteractiveWorkflow.css';
 import { analyzeGarment, createDeconstruction, getDeconstruction, isSupabaseConfigured, saveDeconstruction, updateDeconstruction, uploadGarmentPhoto } from '../services/supabaseClient';
 
 const DEFAULT_RULES = 'D-Kadris bespoke drafting method with 1.5cm seam allowance';

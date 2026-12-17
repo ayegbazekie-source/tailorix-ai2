@@ -15,3 +15,65 @@
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background-color:#FAF9F6;background-image:linear-gradient(#e9e6df55 1px,transparent 1px),linear-gradient(90deg,#e9e6df55 1px,transparent 1px);background-size:28px 28px}.auth-card{width:min(440px,100%);background:#fff;border:1px solid #e8e5dd;border-radius:22px;padding:clamp(24px,6vw,40px);box-shadow:0 18px 60px #211b1010}.auth-card h1{font:800 30px Manrope;letter-spacing:-.05em;margin:9px 0}.auth-switch{text-align:center;font-size:12px;color:#77756e;margin:22px 0 0}.auth-switch button{border:0;background:none;color:#8a6a32;font-weight:800}.auth-foot{text-align:center;color:#aaa69c;font-size:9px;letter-spacing:.2em;font-weight:800;margin:28px 0 0}
 @media(max-width:760px){.atelier-main{padding-top:22px}.page-heading{align-items:flex-start;flex-direction:column}.history-grid{grid-template-columns:1fr 1fr}.form-layout,.board-grid{grid-template-columns:1fr}.history-image{height:125px}.blueprint-stage{height:245px}.pieces-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.history-grid,.pieces-grid{grid-template-columns:1fr}.history-image{height:170px}.topbar{height:60px}.user-chip span{display:none}}
+
+/* High-contrast typography for the light bespoke atelier UI. */
+.brand,
+.brand > span,
+.page-heading h1,
+.section-title,
+.panel h2,
+.blueprint-head h3,
+.history-content h3,
+.empty-state h3,
+.piece-card h3,
+.auth-card h1,
+.loading-panel h2,
+.board-top h1 {
+  color: #111111;
+}
+.eyebrow,
+.field label,
+.page-heading p,
+.muted,
+.history-content p,
+.empty-state p,
+.piece-card p,
+.auth-switch,
+.auth-foot,
+.upload-box span {
+  color: #4A4A4A;
+}
+.upload-box {
+  position: relative;
+}
+.upload-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.upload-box:focus-within {
+  outline: 3px solid #b4945555;
+  outline-offset: 3px;
+}
+.upload-progress-preview {
+  display: block;
+  max-width: min(100%, 260px);
+  max-height: 220px;
+  object-fit: contain;
+  margin: 0 auto 20px;
+  border-radius: 12px;
+}
+.hero-panel,
+.hero-panel h2,
+.hero-panel p,
+.hero-panel .eyebrow {
+  color: #ffffff;
+}
+.hero-panel p { color: #c4c2bc; }
+.hero-panel .eyebrow { color: #e1c27b; }

@@ -72,23 +72,24 @@ export function NewDeconstructionPage(){
   const stages=['Uploading your garment reference…','Analyzing garment seams with Vision AI…','Drafting digital pattern pieces…','Preparing your reconstruction board…'];
   useEffect(()=>{if(!file)return;const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
   useEffect(()=>{if(!busy)return;const timer=setInterval(()=>setStage(s=>(s+1)%stages.length),4200);return()=>clearInterval(timer)},[busy]);
-  const submit=async(e)=>{e.preventDefault();setError('');if(!file){setError('Please choose a garment photo first.');return}if(!garmentType.trim()){setError('Enter the garment style or type.');return}
+  const submit=async(e)=>{e.preventDefault();setError('');if(!file){setError('Please choose a garment photo first.');return}
+    const garmentTypeValue=garmentType.trim()||'Auto-detect from uploaded garment image';
     const numeric=Object.fromEntries(MEASUREMENTS.map(([key,label])=>[key,Number(measurements[key])]));
     const invalid=MEASUREMENTS.find(([key])=>!Number.isFinite(numeric[key])||numeric[key]<=0);if(invalid){setError('Enter a valid measurement for '+invalid[1]+'.');return}
     if(!isSupabaseConfigured){setError('Supabase is not configured.');return}
     setBusy(true);setStage(0);
     try{
       const imageUrl=await uploadGarmentPhoto(file,user.id);
-      const result=await createDeconstruction({garmentType:garmentType.trim(),measurements:numeric,tailoringRules:rules.trim()||DEFAULT_RULES,image:imageUrl});
-      const saved=await saveDeconstruction({user_id:user.id,garment_type:garmentType.trim(),measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl,pieces:result.pieces,reconstruction_svg:result.reconstructionSvg||'',cutting_table_svg:result.cuttingTableSvg||'',construction_guide:Array.isArray(result.constructionGuide)?result.constructionGuide:[]});
+      const result=await createDeconstruction({garmentType:garmentTypeValue,measurements:numeric,tailoringRules:rules.trim()||DEFAULT_RULES,image:imageUrl});
+      const saved=await saveDeconstruction({user_id:user.id,garment_type:garmentTypeValue,measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl,pieces:result.pieces,reconstruction_svg:result.reconstructionSvg||'',cutting_table_svg:result.cuttingTableSvg||'',construction_guide:Array.isArray(result.constructionGuide)?result.constructionGuide:[]});
       navigate('/deconstructions/'+saved.id,{replace:true});
     }catch(err){setError(err.message||'Something went wrong while preparing this deconstruction.');setBusy(false)}
   };
-  if(busy)return <div className="panel loading-panel"><div><span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stages[stage]}</h2><p>Tailorix is studying your reference and preparing the pattern breakdown.</p><span className="eyebrow">Please keep this page open</span></div></div>;
+  if(busy)return <div className="panel loading-panel"><div>{preview&&<img className="upload-progress-preview" src={preview} alt="Selected garment preview"/>}<span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stages[stage]}</h2><p>Tailorix is studying your reference and preparing the pattern breakdown.</p><span className="eyebrow">Please keep this page open</span></div></div>;
   return <div><div className="page-heading"><div><Link to="/studio" className="muted" style={{fontSize:12,display:'inline-flex',gap:6,alignItems:'center'}}><ArrowLeft size={14}/> Back to studio</Link><span className="eyebrow" style={{display:'block',marginTop:18}}>New study · 01</span><h1>Garment deconstruction</h1><p>Give the intelligence engine the reference and measurements it needs.</p></div></div>
     <form onSubmit={submit}><div className="form-layout">
-      <section className="panel"><h2>01 · Garment reference</h2><label className="upload-box"><input type="file" accept="image/*" capture="environment" onChange={e=>setFile(e.target.files?.[0]||null)}/>{preview?<img src={preview} alt="Garment preview"/>:<div><UploadCloud size={27} color="#a1844c"/><strong>Choose a garment photo</strong><span>Use your camera or select an image from your gallery.</span></div>}</label>
-        <div className="field" style={{marginTop:16}}><label>Garment style / type</label><input required value={garmentType} onChange={e=>setGarmentType(e.target.value)} placeholder="e.g. Structured Corset Gown, Agbada…"/></div>
+      <section className="panel"><h2>01 · Garment reference</h2><label className="upload-box" htmlFor="garment-reference-file"><input id="garment-reference-file" className="upload-file-input" type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>{preview?<img src={preview} alt="Garment preview"/>:<div><UploadCloud size={27} color="#a1844c"/><strong>Choose a garment photo</strong><span>Tap anywhere to use your camera or select an image from your gallery.</span></div>}</label>
+        <div className="field" style={{marginTop:16}}><label>Optional style hint / notes (AI detects garment automatically from photo)</label><input value={garmentType} onChange={e=>setGarmentType(e.target.value)} placeholder="Optional details about the style, fabric, or design…"/></div>
         <div className="field"><label>Tailoring rules</label><textarea value={rules} onChange={e=>setRules(e.target.value)}/></div>
       </section>
       <section className="panel"><h2>02 · Body measurements <span className="muted" style={{fontSize:10,fontWeight:500}}>· cm / inches as used in your method</span></h2><div className="measurement-grid">{MEASUREMENTS.map(([key,label])=><div className="field" key={key}><label>{label}</label><input type="number" min="0" step="0.1" inputMode="decimal" required value={measurements[key]} onChange={e=>setMeasurements(v=>({...v,[key]:e.target.value}))} placeholder="0.0"/></div>)}</div></section>

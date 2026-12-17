@@ -61,7 +61,12 @@ if(!client){
       update:()=>({eq:async()=>({error:null})}),
       delete:async()=>({data:null,error:null})
     }),
-    storage:{from:()=>({upload:async()=>({data:null,error:new Error('Supabase credentials not configured')}),getPublicUrl:()=>({data:{publicUrl:''}}))},
+    storage: {
+      from: () => ({
+        upload: async () => ({ data: null, error: new Error('Supabase credentials not configured') }),
+        getPublicUrl: () => ({ data: { publicUrl: '' } })
+      })
+    },
     functions:dummyInterceptor
   };
 }

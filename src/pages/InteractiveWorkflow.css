@@ -1,0 +1,30 @@
+/* Interactive tailor workflow — consistent high-contrast atelier surfaces. */
+.vision-card,.board-refinement{background:#fff;border:1px solid #e7e2d8;border-radius:16px;padding:20px;margin-top:18px;color:#111}
+.vision-card *,.board-refinement *,.editable-piece *{color:#111}
+.vision-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vision-card h3{font:800 20px Manrope,sans-serif;margin:8px 0;color:#111}
+.vision-card h4{font:700 17px Manrope,sans-serif;margin:12px 0 5px;color:#111}
+.vision-card h5{font:800 11px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.09em;margin:18px 0 8px;color:#333}
+.vision-card p,.vision-card li{font-size:12px;line-height:1.65;color:#222}
+.vision-card ul{padding-left:19px;margin:7px 0}
+.vision-card li{margin:7px 0}
+.vision-card li small{display:block;color:#4a4a4a;margin-top:2px}
+.vision-category{color:#4a4a4a!important}
+.vision-notes{margin:18px 0 12px}
+.analysis-status{display:flex;align-items:center;gap:10px;padding:14px;margin-top:12px;border-radius:10px;background:#f5f1e8;color:#111;font-size:12px}
+.analysis-status .spinner{width:18px;height:18px;border-width:2px}
+.measurements-details{margin-top:14px;border:1px solid #e5e0d6;border-radius:12px;padding:14px;background:#fff}
+.measurements-details summary{font-size:13px;font-weight:800;color:#111;cursor:pointer}
+.measurements-details[open] summary{margin-bottom:18px}
+.add-measurement-row{display:flex;gap:9px;align-items:center;margin-top:16px}
+.add-measurement-row input{flex:1;min-width:0}
+.editable-piece{padding:17px}
+.editable-piece .field{margin:0 0 12px}
+.editable-piece .field label{color:#333}
+.editable-piece input,.editable-piece textarea,.board-refinement textarea{color:#111;background:#fff;border:1px solid #d8d3c9}
+.board-refinement h2{color:#111;margin:7px 0}
+.board-refinement>p{color:#444!important;font-size:12px;line-height:1.6}
+.board-refinement textarea{width:100%;margin-top:10px;resize:vertical}
+.refinement-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.save-status{font-size:12px;color:#333!important;margin:12px 0 0}
+@media(max-width:520px){.vision-card,.board-refinement{padding:15px}.add-measurement-row{align-items:stretch;flex-direction:column}.add-measurement-row button{width:100%}.refinement-actions>*{width:100%;justify-content:center}}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Camera, Check, Download, Expand, FileImage, Plus, Scissors, Sparkles, UploadCloud, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createDeconstruction, getDeconstruction, getDeconstructions, isSupabaseConfigured, saveDeconstruction, supabase, uploadGarmentPhoto } from '../services/supabaseClient';
@@ -11,6 +11,15 @@ const MEASUREMENTS = [
 ];
 const emptyMeasurements = Object.fromEntries(MEASUREMENTS.map(([key]) => [key,'']));
 
+function normalizeDeconstruction(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const pieces = Array.isArray(source.pieces) ? source.pieces.filter(piece => piece && typeof piece === 'object').map((piece, index) => {
+    const dimensions = piece.dimensions && typeof piece.dimensions === 'object' ? piece.dimensions : {};
+    return {...piece,name:typeof piece.name==='string'&&piece.name.trim()?piece.name:`Pattern piece ${index+1}`,qty:Number.isFinite(Number(piece.qty))&&Number(piece.qty)>0?Number(piece.qty):1,dimensions:{...dimensions,width:dimensions.width??'Auto',height:dimensions.height??'Auto',unit:dimensions.unit||'cm'}};
+  }) : [];
+  const guide=Array.isArray(source.constructionGuide)?source.constructionGuide:Array.isArray(source.construction_guide)?source.construction_guide:[];
+  return {...source,garment_type:source.garment_type||source.garmentType||'Garment deconstruction',original_image_url:source.original_image_url||source.originalImageUrl||'',pieces,reconstruction_svg:typeof(source.reconstruction_svg??source.reconstructionSvg)==='string'?(source.reconstruction_svg??source.reconstructionSvg):'',cutting_table_svg:typeof(source.cutting_table_svg??source.cuttingTableSvg)==='string'?(source.cutting_table_svg??source.cuttingTableSvg):'',construction_guide:guide.filter(step=>typeof step==='string'&&step.trim())};
+}
 function dateLabel(value){return value ? new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : 'Recently saved';}
 function safeSvg(markup){
   if(!markup || typeof markup !== 'string') return '';
@@ -81,8 +90,12 @@ export function NewDeconstructionPage(){
     try{
       const imageUrl=await uploadGarmentPhoto(file,user.id);
       const result=await createDeconstruction({garmentType:garmentTypeValue,measurements:numeric,tailoringRules:rules.trim()||DEFAULT_RULES,image:imageUrl});
-      const saved=await saveDeconstruction({user_id:user.id,garment_type:garmentTypeValue,measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl,pieces:result.pieces,reconstruction_svg:result.reconstructionSvg||'',cutting_table_svg:result.cuttingTableSvg||'',construction_guide:Array.isArray(result.constructionGuide)?result.constructionGuide:[]});
-      navigate('/deconstructions/'+saved.id,{replace:true});
+      const deconstruction=normalizeDeconstruction({...result,garment_type:garmentTypeValue,measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl});
+      navigate('/deconstructions/result',{replace:true,state:{deconstruction}});
+      setBusy(false);
+      saveDeconstruction({user_id:user.id,garment_type:deconstruction.garment_type,measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl,pieces:deconstruction.pieces,reconstruction_svg:deconstruction.reconstruction_svg,cutting_table_svg:deconstruction.cutting_table_svg,construction_guide:deconstruction.construction_guide})
+        .then(saved=>navigate('/deconstructions/'+saved.id,{replace:true,state:{deconstruction:{...deconstruction,id:saved.id,created_at:saved.created_at}}}))
+        .catch(saveError=>navigate('/deconstructions/result',{replace:true,state:{deconstruction,saveError:saveError?.message||'The board is ready, but saving to your studio failed.'}}));
     }catch(err){setError(err.message||'Something went wrong while preparing this deconstruction.');setBusy(false)}
   };
   if(busy)return <div className="panel loading-panel"><div>{preview&&<img className="upload-progress-preview" src={preview} alt="Selected garment preview"/>}<span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stages[stage]}</h2><p>Tailorix is studying your reference and preparing the pattern breakdown.</p><span className="eyebrow">Please keep this page open</span></div></div>;
@@ -98,21 +111,32 @@ export function NewDeconstructionPage(){
 }
 
 export function DeconstructionBoardPage(){
-  const {id}=useParams();const {user}=useAuth();const navigate=useNavigate();const [record,setRecord]=useState(null);const [busy,setBusy]=useState(true);const [error,setError]=useState('');const [zoom,setZoom]=useState(null);
-  useEffect(()=>{let live=true;getDeconstruction(id,user.id).then(data=>{if(live)setRecord(data)}).catch(e=>{if(live)setError(e.message)}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[id,user.id]);
-  const download=()=>{if(!record?.cutting_table_svg)return;const blob=new Blob([safeSvg(record.cutting_table_svg)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tailorix-cutting-table.svg';a.click();URL.revokeObjectURL(url)};
+  const {id}=useParams();const {user}=useAuth();const navigate=useNavigate();const location=useLocation();
+  const [record,setRecord]=useState(()=>location.state?.deconstruction?normalizeDeconstruction(location.state.deconstruction):null);
+  const [busy,setBusy]=useState(()=>!location.state?.deconstruction);const [error,setError]=useState('');const [zoom,setZoom]=useState(null);
+  const saveError=location.state?.saveError;
+  useEffect(()=>{
+    if(location.state?.deconstruction){setRecord(normalizeDeconstruction(location.state.deconstruction));setBusy(false);setError('');return;}
+    if(id==='result'){setBusy(false);setError('This temporary result is no longer available. Please open a saved study or create a new one.');return;}
+    let live=true;setBusy(true);
+    getDeconstruction(id,user.id).then(data=>{if(live)setRecord(normalizeDeconstruction(data))}).catch(e=>{if(live)setError(e?.message||'Unable to load this deconstruction.')}).finally(()=>{if(live)setBusy(false)});
+    return()=>{live=false};
+  },[id,user.id,location.state]);
+  const download=()=>{if(!record?.cutting_table_svg)return;const clean=safeSvg(record.cutting_table_svg);if(!clean)return;const blob=new Blob([clean],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='tailorix-cutting-table.svg';a.click();URL.revokeObjectURL(url)};
   if(busy)return <div className="panel loading-panel"><span className="spinner"/></div>;
   if(error||!record)return <div className="panel"><div className="error-banner">{error||'Deconstruction not found.'}</div><button className="secondary-button" onClick={()=>navigate('/studio')}>Back to studio</button></div>;
+  const pieces=Array.isArray(record.pieces)?record.pieces:[];const guide=Array.isArray(record.construction_guide)?record.construction_guide:[];
   return <div>
-    <div className="board-top"><div><Link to="/studio" className="muted" style={{fontSize:12,display:'inline-flex',alignItems:'center',gap:6}}><ArrowLeft size={14}/> Studio</Link><span className="eyebrow" style={{display:'block',marginTop:12}}>Deconstruction board · {dateLabel(record.created_at)}</span><h1>{record.garment_type}</h1></div><button className="secondary-button" onClick={()=>navigate('/new')}><Plus size={15}/> New study</button></div>
+    {saveError&&<div className="notice-banner">Your deconstruction is displayed, but could not be saved to your studio: {saveError}</div>}
+    <div className="board-top"><div><Link to="/studio" className="muted" style={{fontSize:12,display:'inline-flex',alignItems:'center',gap:6}}><ArrowLeft size={14}/> Studio</Link><span className="eyebrow" style={{display:'block',marginTop:12}}>Deconstruction board · {dateLabel(record.created_at)}</span><h1>{record.garment_type||'Garment deconstruction'}</h1></div><button className="secondary-button" onClick={()=>navigate('/new')}><Plus size={15}/> New study</button></div>
     <div className="board-grid">
-      <section className="blueprint-card"><div className="blueprint-head"><h3>Original garment reference</h3></div><div className="blueprint-stage">{record.original_image_url?<img src={record.original_image_url} alt={record.garment_type}/>:<span className="muted">No reference image</span>}</div></section>
+      <section className="blueprint-card"><div className="blueprint-head"><h3>Original garment reference</h3></div><div className="blueprint-stage">{record.original_image_url?<img src={record.original_image_url} alt={record.garment_type||'Garment reference'}/>:<span className="muted">No reference image</span>}</div></section>
       <Blueprint title="Reconstruction illustration" svg={record.reconstruction_svg} onZoom={()=>setZoom({title:'Reconstruction illustration',svg:record.reconstruction_svg})}/>
-      <div onClick={()=>{}}><Blueprint title="Digital cutting table" svg={record.cutting_table_svg} onZoom={()=>setZoom({title:'Digital cutting table',svg:record.cutting_table_svg})} onDownload={download}/></div>
-      <section className="panel"><h2>Construction guide</h2>{record.construction_guide?.length?<ol className="guide-list">{record.construction_guide.map((step,i)=><li key={i}><span>{i+1}</span><div>{step}</div></li>)}</ol>:<p className="muted" style={{fontSize:12}}>No construction steps were returned.</p>}</section>
+      <Blueprint title="Digital cutting table" svg={record.cutting_table_svg} onZoom={()=>setZoom({title:'Digital cutting table',svg:record.cutting_table_svg})} onDownload={download}/>
+      {guide.length>0&&<section className="panel"><h2>Construction guide</h2><ol className="guide-list">{guide.map((step,i)=><li key={i}><span>{i+1}</span><div>{step}</div></li>)}</ol></section>}
     </div>
-    <h2 className="section-title">Pattern pieces breakdown <span className="muted" style={{fontSize:11,fontWeight:500}}>· {record.pieces?.length||0} pieces</span></h2>
-    <div className="pieces-grid">{(record.pieces||[]).map((piece,i)=><article className="piece-card" key={i}><h3>{piece.name||'Pattern piece '+(i+1)}</h3><div className="piece-meta"><span className="badge">Cut × {piece.qty??1}</span><span className="badge">{piece.dimensions?.width??'—'} × {piece.dimensions?.height??'—'} {piece.dimensions?.unit||'cm'}</span><span className="badge">{piece.seamAllowance??1.5} cm SA</span></div>{piece.dimensions?.notes&&<p>{piece.dimensions.notes}</p>}{piece.cuttingNotes&&<p><strong>D-Kadris notes:</strong> {piece.cuttingNotes}</p>}</article>)}</div>
-    {zoom&&<div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={zoom.title} onClick={()=>setZoom(null)}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>{zoom.title}</h3><button className="icon-button" onClick={()=>setZoom(null)} aria-label="Close"><X size={18}/></button></div><div className="blueprint-stage" dangerouslySetInnerHTML={{__html:safeSvg(zoom.svg)}}/></div></div>}
+    <h2 className="section-title">Pattern pieces breakdown <span className="muted" style={{fontSize:11,fontWeight:500}}>· {pieces.length} pieces</span></h2>
+    {pieces.length===0?<div className="empty-state"><p>No pattern pieces were returned for this deconstruction.</p></div>:<div className="pieces-grid">{pieces.map((piece,i)=><article className="piece-card" key={piece.id||i}><h3>{piece.name||'Pattern piece '+(i+1)}</h3><div className="piece-meta"><span className="badge">Cut × {piece.qty??1}</span><span className="badge">{piece.dimensions?.width??'Auto'} × {piece.dimensions?.height??'Auto'} {piece.dimensions?.unit||'cm'}</span><span className="badge">{piece.seamAllowance??1.5} cm SA</span></div>{piece.dimensions?.notes&&<p>{piece.dimensions.notes}</p>}{piece.cuttingNotes&&<p><strong>D-Kadris notes:</strong> {piece.cuttingNotes}</p>}</article>)}</div>}
+    {zoom&&<div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={zoom.title} onClick={()=>setZoom(null)}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>{zoom.title}</h3><button className="icon-button" onClick={()=>setZoom(null)} aria-label="Close"><X size={18}/></button></div><div className="blueprint-stage">{safeSvg(zoom.svg)?<div style={{width:'100%',height:'100%'}} dangerouslySetInnerHTML={{__html:safeSvg(zoom.svg)}}/>:<span className="muted">No illustration returned.</span>}</div></div></div>}
   </div>;
 }

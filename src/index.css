@@ -77,3 +77,9 @@
 }
 .hero-panel p { color: #c4c2bc; }
 .hero-panel .eyebrow { color: #e1c27b; }
+
+.error-boundary-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:#FAF9F6}
+.error-boundary-card{width:min(520px,100%);padding:30px;background:#fff;border:1px solid #e8e5dd;border-radius:18px;box-shadow:0 18px 60px #211b1010}
+.error-boundary-card h1{font:800 27px Manrope,sans-serif;color:#111;margin:10px 0}
+.error-boundary-card p{font-size:13px;line-height:1.7;color:#4A4A4A}
+.error-boundary-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;padding:12px;border-radius:10px;background:#f5f3ee;color:#4A4A4A;font-size:11px;margin:16px 0}

@@ -5,6 +5,12 @@ import { AppShell } from './components/ui/AppShell';
 import { AuthPage, DashboardPage, NewDeconstructionPage, DeconstructionBoardPage } from './pages/StudioPages';
 import './index.css';
 
+class AppErrorBoundary extends React.Component {
+  constructor(props){super(props);this.state={error:null};}
+  static getDerivedStateFromError(error){return {error};}
+  componentDidCatch(error,info){console.error('[TAILORIX RENDER ERROR]',error,info);}
+  render(){if(this.state.error)return <main className="error-boundary-screen"><section className="error-boundary-card"><span className="eyebrow">Studio recovery</span><h1>Something went wrong.</h1><p>The page could not be rendered. Your work may still be available in saved deconstructions.</p><pre>{this.state.error?.message||String(this.state.error)}</pre><button className="primary-button" onClick={()=>{this.setState({error:null});window.location.assign('/studio');}}>Back to Studio</button></section></main>;return this.props.children;}
+}
 function Protected({ children }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="app-loading"><span className="spinner" /> Preparing your atelier…</div>;
@@ -29,5 +35,5 @@ function AppRoutes() {
 }
 
 export default function App() {
-  return <AuthProvider><BrowserRouter><AppRoutes /></BrowserRouter></AuthProvider>;
+  return <AppErrorBoundary><AuthProvider><BrowserRouter><AppRoutes /></BrowserRouter></AuthProvider></AppErrorBoundary>;
 }

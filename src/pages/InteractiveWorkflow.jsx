@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Download, Expand, Plus, Sparkles, UploadCloud, X, RefreshCw, PencilLine, MessageCircle, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, Expand, Plus, Sparkles, UploadCloud, X, RefreshCw, PencilLine, MessageCircle, Send, Crown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './InteractiveWorkflow.css';
 import { analyzeGarment, consultTailorDoctor, createDeconstruction, getDeconstruction, isSupabaseConfigured, saveDeconstruction, updateDeconstruction, uploadGarmentPhoto } from '../services/supabaseClient';

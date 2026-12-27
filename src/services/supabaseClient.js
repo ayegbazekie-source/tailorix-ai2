@@ -84,11 +84,27 @@ export async function analyzeGarment(image,tailorNotes=''){
   const response=await fetch(`${API_BASE_URL}/api/v1/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,tailorNotes})});
   return readApiResponse(response,'Garment analysis');
 }
-export async function createDeconstruction({garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis}){
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis})});
-  const payload=await readApiResponse(response,'Deconstruction');
+async function readSubscriptionApi(response,label){
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok||payload?.success===false||payload?.error){
+    const error=new Error(payload?.message||(typeof payload?.error==='string'?payload.error:payload?.error?.message)||`${label} failed (HTTP ${response.status}).`);
+    error.status=response.status;error.code=payload?.error;error.payload=payload;throw error;
+  }
+  return payload;
+}
+export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis}){
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis})});
+  const payload=await readSubscriptionApi(response,'Deconstruction');
   if(!Array.isArray(payload.pieces))throw new Error('The API response did not include pattern pieces. Please try again.');
   return payload;
+}
+export async function consultTailorDoctor({userId,image,pieces,question}){
+  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,image,pieces,question})});
+  return readSubscriptionApi(response,'Tailor Doctor consultation');
+}
+export async function getUserProfile(userId){
+  const {data,error}=await supabase.from('user_profiles').select('plan_tier,credits_remaining').eq('id',userId).single();
+  if(error)throw error;return data;
 }
 export async function uploadGarmentPhoto(file,userId){
   const extension=file.name.split('.').pop()?.toLowerCase()||'jpg';

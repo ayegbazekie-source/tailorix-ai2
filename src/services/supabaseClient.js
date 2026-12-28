@@ -92,14 +92,23 @@ async function readSubscriptionApi(response,label){
   }
   return payload;
 }
+async function getSubscriptionAuthHeaders(){
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  const accessToken=data?.session?.access_token;
+  if(!accessToken)throw new Error('Please sign in again before using subscription features.');
+  return {'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`};
+}
 export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis}){
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis})});
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis})});
   const payload=await readSubscriptionApi(response,'Deconstruction');
   if(!Array.isArray(payload.pieces))throw new Error('The API response did not include pattern pieces. Please try again.');
   return payload;
 }
 export async function consultTailorDoctor({userId,image,pieces,question}){
-  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId,image,pieces,question})});
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers,body:JSON.stringify({userId,image,pieces,question})});
   return readSubscriptionApi(response,'Tailor Doctor consultation');
 }
 export async function getUserProfile(userId){

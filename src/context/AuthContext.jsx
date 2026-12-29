@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState({ plan_tier: 'free', credits_remaining: 20 });
+  const [profile, setProfile] = useState({ plan_tier: 'free', credits_remaining: 10 });
   const refreshProfile = async (userId = user?.id) => { if (!userId) return; const { data, error } = await supabase.from('user_profiles').select('plan_tier,credits_remaining').eq('id', userId).single(); if (!error && data) setProfile(data); };
   const updateCredits = (remainingCredits, planTier) => setProfile(current => ({ ...current, ...(Number.isFinite(Number(remainingCredits)) ? { credits_remaining: Number(remainingCredits) } : {}), ...(planTier ? { plan_tier: planTier } : {}) }));
 

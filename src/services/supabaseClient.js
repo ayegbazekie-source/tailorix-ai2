@@ -88,7 +88,7 @@ async function readSubscriptionApi(response,label){
   const payload=await response.json().catch(()=>({}));
   if(!response.ok||payload?.success===false||payload?.error){
     const error=new Error(payload?.message||(typeof payload?.error==='string'?payload.error:payload?.error?.message)||`${label} failed (HTTP ${response.status}).`);
-    error.status=response.status;error.code=payload?.error;error.payload=payload;throw error;
+    error.status=response.status;error.code=typeof payload?.error==='string'?payload.error:payload?.error?.code||payload?.code;error.payload=payload;throw error;
   }
   return payload;
 }
@@ -99,16 +99,16 @@ async function getSubscriptionAuthHeaders(){
   if(!accessToken)throw new Error('Please sign in again before using subscription features.');
   return {'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`};
 }
-export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis}){
+export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis})});
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode})});
   const payload=await readSubscriptionApi(response,'Deconstruction');
   if(!Array.isArray(payload.pieces))throw new Error('The API response did not include pattern pieces. Please try again.');
   return payload;
 }
-export async function consultTailorDoctor({userId,image,pieces,question}){
+export async function consultTailorDoctor({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers,body:JSON.stringify({userId,image,pieces,question})});
+  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers,body:JSON.stringify({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates})});
   return readSubscriptionApi(response,'Tailor Doctor consultation');
 }
 export async function getUserProfile(userId){
@@ -139,4 +139,11 @@ export async function getDeconstructions(userId){
 export async function getDeconstruction(id,userId){
   const {data,error}=await supabase.from('deconstructions').select('*').eq('id',id).eq('user_id',userId).single();
   if(error)throw error;return data;
+}
+export async function initializePaystackCheckout({userId,email,planCode}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/payments/paystack/initialize`,{method:'POST',headers,body:JSON.stringify({userId,email,planCode})});
+  const payload=await readSubscriptionApi(response,'Paystack checkout');
+  if(!payload.authorizationUrl)throw new Error('Paystack did not return an authorization URL.');
+  return payload;
 }

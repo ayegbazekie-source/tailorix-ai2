@@ -19,6 +19,7 @@ function safeSvg(markup) {
 
 export default function WorkerReconstructionPanel({ record, pieces, user, profile, updateCredits }) {
   const [tap, setTap] = useState(null);
+  const [doctorActive, setDoctorActive] = useState(false);
   const [focusPiece, setFocusPiece] = useState('');
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
@@ -34,7 +35,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
   const inspections = Array.isArray(record?.zoomInspections) ? record.zoomInspections : [];
   const audit = record?.assemblyVerification || record?.assembly_verification || null;
   const handleTap = event => {
-    if (pending || !image) return;
+    if (!doctorActive || pending || !image) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const coords = { x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)), y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)) };
     setTap(coords); setAnswer(null); setError('');
@@ -64,21 +65,21 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'tailorix-digital-cutting-table.svg'; anchor.click(); URL.revokeObjectURL(url);
   };
   return <section className="worker-workspace">
-    <div className="worker-stage-heading"><span>STAGE 2</span><div><h2>Tier-aware visual reconstruction</h2><p>Tap any seam, collar, joint or panel in the reconstruction to ask Tailor Doctor about that exact location.</p></div></div>
-    <div className="worker-visual-grid">
+    <div className="worker-stage-heading"><span>STAGE 2</span><div><h2>Tier-aware visual reconstruction</h2><p>Enable touch inspection, then tap a seam, collar, joint or panel to focus Tailor Doctor on that location. Touch-to-zoom stays inactive outside Tailor Doctor.</p></div></div>
+    <div className="worker-visual-grid worker-compare-grid">\n      <section className="worker-source-reference"><div className="worker-card-head"><strong>Uploaded garment · reference</strong></div><div className="worker-source-image">{record?.original_image_url?<img src={record.original_image_url} alt="Original uploaded garment for comparison"/>:<span>Original reference unavailable</span>}</div></section>
       <div className="worker-visual-card">
         <div className="worker-card-head"><strong>{renderMode === 'ghost_3d' ? '3D Ghost Mannequin Studio' : '2D Clean Line-Art Reconstruction'}</strong><span className="worker-tier-badge">{renderMode === 'ghost_3d' ? 'PRO MAX · 3D' : '2D RECONSTRUCTION'}</span></div>
         {pending ? <div className="worker-render-placeholder"><Target size={28}/><strong>Visual rendering is preparing</strong><p>Visual rendering will appear once OpenAI billing is active — pattern pieces and seam audit below are live.</p></div> :
           <div className="worker-image-stage" onClick={handleTap} role="button" tabIndex={0} aria-label="Tap reconstruction to inspect a seam" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
             <img src={image} alt={renderMode === 'ghost_3d' ? '3D Ghost Mannequin reconstruction' : '2D clean line-art reconstruction'}/>
             {tap && <span className="worker-tap-pin" style={{left:(tap.x*100)+'%',top:(tap.y*100)+'%'}}><Target size={22}/></span>}
-            <span className="worker-tap-hint">Tap a seam or panel to inspect</span>
+            {doctorActive&&<span className="worker-tap-hint">Tailor Doctor active · tap a seam or panel</span>}
           </div>}
         {profile?.plan_tier !== 'pro_max' && <button className="worker-upgrade-prompt" onClick={() => window.dispatchEvent(new Event('tailorix:upgrade'))}><Crown size={14}/> 3D Ghost Mannequin available on Pro Max</button>}
         {tap && <p className="worker-coordinates">Selected point · X {tap.x.toFixed(3)} · Y {tap.y.toFixed(3)}</p>}
       </div>
       <aside className="worker-doctor-card">
-        <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / zoom</span></div>
+        <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setTap(null);setAnswer(null)}}><Target size={15}/>{doctorActive?"Touch inspection active · tap to pause":"Enable touch-to-inspect"}</button>
         <label>Focus pattern piece</label><select value={focusPiece} onChange={e=>setFocusPiece(e.target.value)}><option value="">Auto-detect from tap</option>{pieces.map((piece,i)=><option key={piece.id||i} value={piece.name}>{piece.name}</option>)}</select>
         <div className="worker-presets">{['How do I join this seam?','How is this collar/facing attached?','Show dart/pleat folding order'].map(item=><button type="button" key={item} onClick={()=>{setQuestion(item);ask(item)}}>{item}</button>)}</div>
         <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>

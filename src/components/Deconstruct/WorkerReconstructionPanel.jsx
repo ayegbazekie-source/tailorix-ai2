@@ -70,7 +70,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       <div className="worker-visual-card">
         <div className="worker-card-head"><strong>{renderMode === 'ghost_3d' ? '3D Ghost Mannequin Studio' : '2D Clean Line-Art Reconstruction'}</strong><span className="worker-tier-badge">{renderMode === 'ghost_3d' ? 'PRO MAX · 3D' : '2D RECONSTRUCTION'}</span></div>
         {pending ? <div className="worker-render-placeholder"><Target size={28}/><strong>Visual rendering is preparing</strong><p>Visual rendering will appear once OpenAI billing is active — pattern pieces and seam audit below are live.</p></div> :
-          <div className="worker-image-stage" onClick={handleTap} role="button" tabIndex={0} aria-label="Tap reconstruction to inspect a seam" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
+          <div className={`worker-image-stage${doctorActive ? " doctor-inspection-active" : ""}`} onClick={handleTap} role="button" tabIndex={0} aria-label="Tap reconstruction to inspect a seam" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
             <img src={image} alt={renderMode === 'ghost_3d' ? '3D Ghost Mannequin reconstruction' : '2D clean line-art reconstruction'}/><button type="button" className="worker-image-expand" onClick={e=>{e.stopPropagation();setZoomImage(image)}} aria-label="Expand reconstruction image"><Expand size={16}/></button>
             {tap && <span className="worker-tap-pin" style={{left:(tap.x*100)+'%',top:(tap.y*100)+'%'}}><Target size={22}/></span>}
             {doctorActive&&<span className="worker-tap-hint">Tailor Doctor active · tap a seam or panel</span>}

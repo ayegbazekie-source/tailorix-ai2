@@ -1,39 +1,129 @@
-import React, { useState } from 'react';
-import { Bot, MessageCircle, Mic, Send, X, Scissors, Globe2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bot, MessageCircle, Mic, MicOff, Send, X, Scissors, Globe2, Loader2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { chatWithTailorixAssistant, transcribeTailorixAssistantAudio } from '../../services/supabaseClient';
 
-/**
- * Studio-wide Assistant entry point.
- * The current Worker exposes /api/v1/consult for image-grounded Tailor Doctor only.
- * General chat/research and Whisper transcription are intentionally not simulated here.
- */
+const toDataUrl = blob => new Promise((resolve,reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error('The recorded audio could not be read.'));
+  reader.readAsDataURL(blob);
+});
+
+function safeSourceUrl(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''; }
+  catch { return ''; }
+}
+
+/** Studio-wide professional tailoring assistant. Photo analysis stays in Deconstruct. */
 export default function FloatingTailorixAssistant() {
-  const [open,setOpen]=useState(false);
-  const [draft,setDraft]=useState('');
-  const [messages,setMessages]=useState([]);
-  const [notice,setNotice]=useState('General tailoring chat, live research and voice transcription are not yet exposed by the connected Worker. Your deconstruction-linked Tailor Doctor remains available on each result board.');
-  const send=()=>{
-    const value=draft.trim(); if(!value)return;
-    setMessages(current=>[...current,{role:'user',text:value}]);
-    setDraft('');
-    setNotice('This message has not been sent: the Worker currently has no general assistant endpoint. No simulated answer or fabricated research was generated.');
+  const [open,setOpen] = useState(false);
+  const [draft,setDraft] = useState('');
+  const [messages,setMessages] = useState([]);
+  const [research,setResearch] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [recording,setRecording] = useState(false);
+  const [transcribing,setTranscribing] = useState(false);
+  const [error,setError] = useState('');
+  const recorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const chunksRef = useRef([]);
+  const bottomRef = useRef(null);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({behavior:'smooth'}); },[messages,busy,error,open]);
+  useEffect(() => () => {
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop();
+    streamRef.current?.getTracks().forEach(track=>track.stop());
+  },[]);
+
+  const send = async event => {
+    event?.preventDefault();
+    const value = draft.trim();
+    if (!value || busy || transcribing) return;
+    const next = [...messages,{role:'user',content:value}];
+    setMessages(next); setDraft(''); setError(''); setBusy(true);
+    try {
+      const result = await chatWithTailorixAssistant({messages:next.map(({role,content})=>({role,content})),research});
+      if (!result?.answer) throw new Error('The Assistant returned an empty response. Please try again.');
+      setMessages(current=>[...current,{role:'assistant',content:result.answer,sources:Array.isArray(result.sources)?result.sources:[],researchUsed:result.researchUsed===true}]);
+    } catch (err) {
+      setError(err.message || 'The Assistant could not respond. Please try again.');
+    } finally { setBusy(false); }
   };
+
+  const startRecording = async () => {
+    setError('');
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Voice recording is not supported by this browser. You can type your question instead.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      streamRef.current = stream;
+      const preferred = ['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+      const mimeType = preferred.find(type=>MediaRecorder.isTypeSupported?.(type));
+      const recorder = new MediaRecorder(stream,mimeType?{mimeType}:undefined);
+      recorderRef.current = recorder; chunksRef.current = [];
+      recorder.ondataavailable = event => { if(event.data?.size) chunksRef.current.push(event.data); };
+      recorder.onerror = () => setError('Recording failed. Please try again or type your question.');
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(track=>track.stop()); streamRef.current = null;
+        const blob = new Blob(chunksRef.current,{type:recorder.mimeType || 'audio/webm'});
+        chunksRef.current = [];
+        if (!blob.size) { setError('No audio was captured. Please try again.'); return; }
+        if (blob.size > 20*1024*1024) { setError('This recording is over the 20 MB limit. Please record a shorter question.'); return; }
+        setTranscribing(true);
+        try {
+          const audio = await toDataUrl(blob);
+          const result = await transcribeTailorixAssistantAudio(audio);
+          if (result?.text?.trim()) setDraft(current=>current ? current+' '+result.text.trim() : result.text.trim());
+          else setError('No speech was detected. Please try again.');
+        } catch(err) { setError(err.message || 'Voice transcription failed.'); }
+        finally { setTranscribing(false); }
+      };
+      recorder.start(); setRecording(true);
+    } catch(err) {
+      setError(err.name==='NotAllowedError'?'Microphone access was denied. Allow microphone access or type your question.':(err.message||'Could not access the microphone.'));
+    }
+  };
+
+  const stopRecording = () => {
+    const recorder=recorderRef.current;
+    if(recorder && recorder.state!=='inactive'){recorder.stop();setRecording(false);}
+  };
+
   return <>
     <button type="button" className="tailorix-assistant-fab" onClick={()=>setOpen(v=>!v)} aria-label={open?'Close Tailorix AI Assistant':'Open Tailorix AI Assistant'} aria-expanded={open}>
       {open?<X size={21}/>:<><Bot size={20}/><span>AI Assistant</span></>}
     </button>
     {open&&<section className="tailorix-assistant-panel" role="dialog" aria-modal="false" aria-label="Tailorix AI Assistant">
-      <header className="tailorix-assistant-head"><div className="tailorix-assistant-avatar"><Bot size={19}/></div><div><strong>Tailorix AI Assistant</strong><small>Professional tailoring companion</small></div><button type="button" className="icon-button" onClick={()=>setOpen(false)} aria-label="Close assistant"><X size={17}/></button></header>
-      <div className="tailorix-assistant-messages">
-        <div className="tailorix-assistant-welcome"><span className="eyebrow">TAILORIX INTELLIGENCE</span><h3>How can I help with your tailoring work?</h3><p>Ask about pattern drafting, construction, sewing methods and garment finishing. For photo-based analysis, use Deconstruct.</p></div>
-        {messages.map((message,index)=><div className="tailorix-assistant-user-message" key={index}>{message.text}</div>)}
-        <div className="tailorix-assistant-status" role="status"><Globe2 size={16}/><p>{notice}</p></div>
+      <header className="tailorix-assistant-head">
+        <div className="tailorix-assistant-avatar"><Bot size={19}/></div>
+        <div><strong>Tailorix AI Assistant</strong><small>Professional tailoring companion</small></div>
+        <button type="button" className="icon-button" onClick={()=>setOpen(false)} aria-label="Close assistant"><X size={17}/></button>
+      </header>
+      <div className="tailorix-assistant-messages" aria-live="polite">
+        {!messages.length&&<div className="tailorix-assistant-welcome"><span className="eyebrow">TAILORIX INTELLIGENCE</span><h3>How can I help with your tailoring work?</h3><p>Ask about pattern drafting, garment construction, sewing methods, fitting and finishing. Turn on Live Research when you need current information from the wider web.</p></div>}
+        {messages.map((message,index)=><article className={message.role==='user'?'tailorix-assistant-user-turn':'tailorix-assistant-answer-turn'} key={index}>
+          {message.role==='assistant'&&<span className="tailorix-assistant-answer-label"><Sparkles size={12}/> TAILORIX ASSISTANT</span>}
+          <div className={message.role==='user'?'tailorix-assistant-user-message':'tailorix-assistant-answer'}>{message.content}</div>
+          {message.sources?.length>0&&<div className="tailorix-assistant-sources"><strong><Globe2 size={13}/> Research sources</strong>{message.sources.map((source,i)=>{const href=safeSourceUrl(source.url);return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href}<span>↗</span></a>:null;})}</div>}
+        </article>)}
+        {busy&&<div className="tailorix-assistant-loading"><Loader2 size={16}/> {research?'Researching and preparing an answer…':'Preparing your answer…'}</div>}
+        {error&&<div className="tailorix-assistant-error" role="alert">{error}</div>}
         <Link className="tailorix-assistant-deconstruct-link" to="/new" onClick={()=>setOpen(false)}><Scissors size={15}/> Open Deconstruct to analyse a garment</Link>
+        <div ref={bottomRef}/>
       </div>
-      <form className="tailorix-assistant-compose" onSubmit={e=>{e.preventDefault();send();}}>
-        <textarea rows="2" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a tailoring question…" aria-label="Tailoring question"/>
-        <div><button type="button" className="tailorix-assistant-voice" disabled title="Groq Whisper transcription is not yet exposed by the Worker"><Mic size={17}/> Voice unavailable</button><button type="submit" className="primary-button" disabled={!draft.trim()}><Send size={15}/> Send</button></div>
-        <small>No garment photo uploads in the independent Assistant.</small>
+      <form className="tailorix-assistant-compose" onSubmit={send}>
+        <label className="tailorix-assistant-research-toggle"><input type="checkbox" checked={research} onChange={e=>setResearch(e.target.checked)} disabled={busy}/><Globe2 size={14}/><span>Live Research</span><small>{research?'Web sources enabled':'Use web sources for current questions'}</small></label>
+        <textarea rows="2" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a tailoring question…" aria-label="Tailoring question" disabled={busy||transcribing}/>
+        <div>
+          <button type="button" className={recording?'tailorix-assistant-recording':'tailorix-assistant-voice'} onClick={recording?stopRecording:startRecording} disabled={busy||transcribing} aria-label={recording?'Stop recording':'Record a voice question'}>
+            {transcribing?<><Loader2 size={16} className="tailorix-spin"/> Transcribing…</>:recording?<><MicOff size={16}/> Stop recording</>:<><Mic size={16}/> Voice</>}
+          </button>
+          <button type="submit" className="primary-button" disabled={!draft.trim()||busy||transcribing}><Send size={15}/>{busy?'Sending…':'Send'}</button>
+        </div>
+        <small>For photo-based garment analysis, use Deconstruct. Independent chat does not accept image uploads.</small>
       </form>
     </section>}
   </>;

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { initializePaystackCheckout } from '../../services/supabaseClient';
+import FloatingTailorixAssistant from '../Assistant/FloatingTailorixAssistant';
 
 export function AppShell({ children }) {
   const { user, profile, refreshProfile, signOut } = useAuth();
@@ -41,6 +42,7 @@ export function AppShell({ children }) {
         <p className="upgrade-footnote">Credit costs: 5 for 2D deconstruction · 12 for 3D reconstruction · 1 per Tailor Doctor zoom.</p>
       </section>
     </div>}
+    <FloatingTailorixAssistant />
     <nav className="mobile-nav">
       <Link className={active === 'studio' ? 'active' : ''} to="/studio"><LayoutDashboard size={19} /><span>Studio</span></Link>
       <Link className={active === 'new' ? 'active' : ''} to="/new"><Plus size={21} /><span>New</span></Link>

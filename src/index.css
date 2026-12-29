@@ -159,3 +159,29 @@
 .worker-image-stage .worker-tap-hint{max-width:90%;white-space:normal;text-align:center}
 @media(max-width:900px){.worker-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.worker-compare-grid .worker-doctor-card{grid-column:1/-1}}
 @media(max-width:640px){.tailorix-assistant-panel.is-expanded{inset:0;border-radius:0}.worker-compare-grid{grid-template-columns:1fr}.worker-compare-grid .worker-doctor-card{grid-column:auto}.worker-source-image{height:220px;min-height:220px}.studio-recent-heading{flex-wrap:wrap}.studio-recent-heading .text-button{margin-left:auto}}
+
+
+/* Assistant Markdown typography */
+.tailorix-assistant-answer{white-space:normal;overflow-wrap:anywhere}
+.tailorix-assistant-answer h2,.tailorix-assistant-answer h3,.tailorix-assistant-answer h4{color:#211f1a;font-family:Manrope,sans-serif;font-weight:800;line-height:1.3;margin:17px 0 7px}
+.tailorix-assistant-answer h2{font-size:1.3em;padding-bottom:7px;border-bottom:1px solid #e8e1d4}
+.tailorix-assistant-answer h3{font-size:1.16em}
+.tailorix-assistant-answer h4{font-size:1.04em;color:#735b32}
+.tailorix-assistant-answer p{margin:0 0 10px}
+.tailorix-assistant-answer p:last-child{margin-bottom:0}
+.tailorix-assistant-answer ul,.tailorix-assistant-answer ol{margin:5px 0 13px;padding-left:23px;display:flex;flex-direction:column;gap:7px}
+.tailorix-assistant-answer li{padding-left:3px;line-height:1.65}
+.tailorix-assistant-answer li::marker{color:#9a7841;font-weight:800}
+.tailorix-assistant-answer strong{font-weight:800;color:#28241d}
+.tailorix-assistant-answer em{color:#66583f}
+.tailorix-assistant-answer code{padding:2px 5px;border-radius:5px;background:#efede8;font-family:ui-monospace,monospace;font-size:.9em}
+.tailorix-assistant-answer a{color:#785a27;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.tailorix-assistant-answer hr{border:0;border-top:1px solid #e7e0d3;margin:13px 0}
+.tailorix-assistant-answer-turn{gap:8px}
+.tailorix-assistant-sources{margin-top:4px}
+.tailorix-assistant-sources a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 11px;border:1px solid #eee9df;border-radius:9px;background:#faf9f6;color:#29251e;text-decoration:none}
+.tailorix-assistant-sources a:hover{border-color:#cdb98f;background:#f5f1e8}
+.tailorix-assistant-sources .assistant-source-copy b{display:block;font-size:11px;line-height:1.4;font-weight:750}
+.tailorix-assistant-sources .assistant-source-copy small{display:block;margin-top:3px;color:#817968;font-size:9px}
+.tailorix-assistant-sources a>span:last-child{color:#8a6a35;font-size:14px}
+@media(max-width:640px){.tailorix-assistant-answer{font-size:12px;line-height:1.75}.tailorix-assistant-answer h2{font-size:1.2em}.tailorix-assistant-answer h3{font-size:1.12em}.tailorix-assistant-answer ul,.tailorix-assistant-answer ol{padding-left:20px}}

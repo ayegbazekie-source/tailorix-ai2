@@ -68,7 +68,8 @@ export default function FloatingTailorixAssistant() {
       recorder.onerror = () => setError('Recording failed. Please try again or type your question.');
       recorder.onstop = async () => {
         stream.getTracks().forEach(track=>track.stop()); streamRef.current = null;
-        const blob = new Blob(chunksRef.current,{type:recorder.mimeType || 'audio/webm'});
+        const audioMimeType = (recorder.mimeType || 'audio/webm').split(';')[0].trim();
+        const blob = new Blob(chunksRef.current,{type:audioMimeType});
         chunksRef.current = [];
         if (!blob.size) { setError('No audio was captured. Please try again.'); return; }
         if (blob.size > 20*1024*1024) { setError('This recording is over the 20 MB limit. Please record a shorter question.'); return; }

@@ -11,19 +11,18 @@ const toDataUrl = blob => new Promise((resolve,reject) => {
 });
 
 function renderInlineMarkdown(text,keyPrefix='inline') {
-  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
-  return text.split(pattern).filter(Boolean).map((part,index)=>{
+  // Split on paired Markdown markers, including labels that contain punctuation.
+  const pattern = /(\*\*[\s\S]+?\*\*|__[\s\S]+?__|\*[\s\S]+?\*|_[^_\n]+_|\x60[^\x60]+\x60)/g;
+  return String(text).split(pattern).filter(Boolean).map((part,index)=>{
     const key=keyPrefix+'-'+index;
-    if(part.startsWith('**')&&part.endsWith('**')) return <strong key={key}>{part.slice(2,-2)}</strong>;
-    if(part.startsWith('__')&&part.endsWith('__')) return <strong key={key}>{part.slice(2,-2)}</strong>;
+    if((part.startsWith('**')&&part.endsWith('**'))||(part.startsWith('__')&&part.endsWith('__'))) return <strong key={key}>{part.slice(2,-2)}</strong>;
     if(part.startsWith('*')&&part.endsWith('*')) return <em key={key}>{part.slice(1,-1)}</em>;
     if(part.startsWith('_')&&part.endsWith('_')) return <em key={key}>{part.slice(1,-1)}</em>;
     if(part.startsWith('`')&&part.endsWith('`')) return <code key={key}>{part.slice(1,-1)}</code>;
-    const link=part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-    if(link){const href=safeSourceUrl(link[2]);return href?<a key={key} href={href} target="_blank" rel="noopener noreferrer">{link[1]}</a>:link[1];}
     return part;
   });
 }
+
 
 function renderFormattedAnswer(content='') {
   const lines=String(content).replace(/\r/g,'').split('\n');

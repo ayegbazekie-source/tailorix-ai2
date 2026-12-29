@@ -2,7 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppShell } from './components/ui/AppShell';
-import { AuthPage, DashboardPage } from './pages/StudioPages';
+import { AuthPage, DashboardPage, HistoryPage } from './pages/StudioPages';
 import { NewDeconstructionPage, DeconstructionBoardPage } from './pages/InteractiveWorkflow';
 import './index.css';
 
@@ -29,6 +29,7 @@ function AppRoutes() {
     <Route path="/login" element={<PublicOnly><AuthPage /></PublicOnly>} />
     <Route path="/" element={<Protected><Navigate to="/studio" replace /></Protected>} />
     <Route path="/studio" element={<Protected><AppShell><DashboardPage /></AppShell></Protected>} />
+    <Route path="/history" element={<Protected><AppShell><HistoryPage /></AppShell></Protected>} />
     <Route path="/new" element={<Protected><AppShell><NewDeconstructionPage /></AppShell></Protected>} />
     <Route path="/deconstructions/:id" element={<Protected><AppShell><DeconstructionBoardPage /></AppShell></Protected>} />
     <Route path="*" element={<Navigate to="/" replace />} />

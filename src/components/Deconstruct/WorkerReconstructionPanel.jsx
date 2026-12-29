@@ -26,7 +26,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
   const [error, setError] = useState('');
   const [zoomImage, setZoomImage] = useState('');
   const [svgZoom, setSvgZoom] = useState(false);
-  const [svgError, setSvgError] = useState('');
+  
   const svg = useMemo(() => safeSvg(record?.cuttingTableSvg || record?.cutting_table_svg), [record]);
   const image = record?.reconstructionImageUrl || record?.reconstruction_image_url || '';
   const renderMode = record?.renderMode || (profile?.plan_tier === 'pro_max' ? 'ghost_3d' : 'cad_flat');
@@ -39,6 +39,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
     const coords = { x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)), y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)) };
     setTap(coords); setAnswer(null); setError('');
   };
+  const selectedPiece = pieces.find(piece => piece.name === focusPiece) || null;
   const ask = async (preset = question) => {
     const prompt = preset.trim();
     if (!prompt || !record?.original_image_url) return;
@@ -46,7 +47,8 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
     try {
       const result = await consultTailorDoctor({
         userId: user.id, image: record.original_image_url,
-        renderedReconstructionImage: image || undefined, renderMode, pieces, question: prompt,
+        renderedReconstructionImage: image || undefined, renderMode,
+        pieces: { garmentType: record.garment_type || record.garmentType || 'Garment deconstruction', patternPieces: pieces, selectedPatternPiece: selectedPiece, constructionGuide: record.construction_guide || record.constructionGuide || [], seamInformation: selectedPiece?.seamInformation || selectedPiece?.seam_information || selectedPiece?.seams || [], assemblyRelationships: record.assemblyRelationships || record.assembly_relationships || record.assemblyGraph || null, reconstructionReferences: { reconstructionImageUrl: image || null, reconstructionSvg: record.reconstruction_svg || record.reconstructionSvg || null, cuttingTableSvg: record.cuttingTableSvg || record.cutting_table_svg || null }, touchedPart: { focusPiece: focusPiece || selectedPiece?.name || null, tapCoordinates: tap || null } }, question: prompt,
         focusPiece: focusPiece || undefined, tapCoordinates: tap || undefined
       });
       setAnswer(result); updateCredits(result.remainingCredits, result.planTier);
@@ -82,7 +84,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
         <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>
         <button className="primary-button" disabled={busy||!question.trim()} onClick={()=>ask()}><Send size={14}/>{busy?'Consulting…':'Ask Tailor Doctor'}</button>
         {error && <p className="worker-inline-note">{error}</p>}
-        {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><ol>{(answer.steps||[]).map((step,i)=><li key={step.stepNumber||i}><b>{step.stepNumber||i+1}. {step.title}</b><p>{step.instruction}</p></li>)}</ol>
+        {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier === 'pro_max' ? 'Pro Max · 3D ghost-mannequin repair visual' : '2D technical line-art repair visual'} · 3 ordered construction steps</p><ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
           {answer.stepDiagramImageUrl ? <button className="worker-diagram-button" onClick={()=>setZoomImage(answer.stepDiagramImageUrl)}><img src={answer.stepDiagramImageUrl} alt="Tailor Doctor three-step sewing illustration"/><span><Expand size={13}/> Tap to zoom illustration</span></button> : <p className="worker-inline-note">Three-step visual illustration will appear when OpenAI image generation is active.</p>}
         </div>}
       </aside>

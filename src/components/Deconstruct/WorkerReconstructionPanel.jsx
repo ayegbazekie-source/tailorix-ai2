@@ -84,7 +84,10 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
         <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>
         <button className="primary-button" disabled={busy||!question.trim()} onClick={()=>ask()}><Send size={14}/>{busy?'Consulting…':'Ask Tailor Doctor'}</button>
         {error && <p className="worker-inline-note">{error}</p>}
-        {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier === 'pro_max' ? 'Pro Max · 3D ghost-mannequin repair visual' : '2D technical line-art repair visual'} · 3 ordered construction steps</p><ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
+        {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier === 'pro_max' ? 'Pro Max · 3D ghost-mannequin repair visual' : '2D technical line-art repair visual'} · 3 ordered construction steps</p>
+          {answer.researchUsed && <div className="worker-research-sources"><strong>Live research used</strong>{(answer.researchSources||[]).map((source,i)=>{let href='';try{const parsed=new URL(source.url);if(parsed.protocol==='https:'||parsed.protocol==='http:')href=parsed.href;}catch{}return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href} ↗</a>:null;})}</div>}
+          {answer.researchNotice && <p className="worker-inline-note">{answer.researchNotice}</p>}
+          <ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
           {answer.stepDiagramImageUrl ? <button className="worker-diagram-button" onClick={()=>setZoomImage(answer.stepDiagramImageUrl)}><img src={answer.stepDiagramImageUrl} alt="Tailor Doctor three-step sewing illustration"/><span><Expand size={13}/> Tap to zoom illustration</span></button> : <p className="worker-inline-note">Three-step visual illustration will appear when OpenAI image generation is active.</p>}
         </div>}
       </aside>

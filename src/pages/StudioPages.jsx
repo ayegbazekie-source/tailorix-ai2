@@ -69,10 +69,10 @@ export function DashboardPage(){
   return <div>
     <div className="page-heading"><div><span className="eyebrow">Your tailoring workspace</span><h1>Good to see you.</h1><p>Your atelier is ready. What are we deconstructing today?</p></div><button className="primary-button" onClick={()=>navigate('/new')}><Plus size={17}/> New deconstruction</button></div>
     <section className="hero-panel"><span className="eyebrow">Tailorix AI · Studio</span><h2>From garment to pattern, with clarity.</h2><p>Upload a garment reference, add your measurements, and let Tailorix Intelligence prepare the deconstruction board and cutting notes.</p><button className="primary-button" style={{background:'#e2c47e',color:'#171817',borderColor:'#e2c47e'}} onClick={()=>navigate('/new')}>Start a new garment <ArrowRight size={16}/></button></section>
-    <div className="section-title">Your saved deconstructions <span className="muted" style={{fontSize:11,fontWeight:500}}>· {items.length}</span></div>
+    <div className="section-title studio-recent-heading">Recent deconstructions <span className="muted" style={{fontSize:11,fontWeight:500}}>· {items.length}</span>{items.length>0&&<button className="text-button" onClick={()=>navigate("/history")}>View history <ArrowRight size={14}/></button>}</div>
     {error&&<div className="error-banner">{error}</div>}
     {busy?<div className="panel" style={{textAlign:'center',padding:35}}><span className="spinner"/></div>:items.length===0?<div className="empty-state"><FileImage size={28} style={{margin:'0 auto',color:'#9b7839'}}/><h3>Your first blueprint starts here</h3><p>Completed garment studies will be saved here for easy access.</p><button className="primary-button" onClick={()=>navigate('/new')}>Deconstruct a garment <ArrowRight size={15}/></button></div>:
-      <div className="history-grid">{items.map(item=><article className="history-card" key={item.id} onClick={()=>navigate('/deconstructions/'+item.id)}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></article>)}</div>}
+      <div className="history-grid">{items.slice(0,3).map(item=><article className="history-card" key={item.id} onClick={()=>navigate('/deconstructions/'+item.id)}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></article>)}</div>}
   </div>;
 }
 
@@ -138,5 +138,17 @@ export function DeconstructionBoardPage(){
     <h2 className="section-title">Pattern pieces breakdown <span className="muted" style={{fontSize:11,fontWeight:500}}>· {pieces.length} pieces</span></h2>
     {pieces.length===0?<div className="empty-state"><p>No pattern pieces were returned for this deconstruction.</p></div>:<div className="pieces-grid">{pieces.map((piece,i)=><article className="piece-card" key={piece.id||i}><h3>{piece.name||'Pattern piece '+(i+1)}</h3><div className="piece-meta"><span className="badge">Cut × {piece.qty??1}</span><span className="badge">{piece.dimensions?.width??'Auto'} × {piece.dimensions?.height??'Auto'} {piece.dimensions?.unit||'cm'}</span><span className="badge">{piece.seamAllowance??1.5} cm SA</span></div>{piece.dimensions?.notes&&<p>{piece.dimensions.notes}</p>}{piece.cuttingNotes&&<p><strong>D-Kadris notes:</strong> {piece.cuttingNotes}</p>}</article>)}</div>}
     {zoom&&<div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={zoom.title} onClick={()=>setZoom(null)}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>{zoom.title}</h3><button className="icon-button" onClick={()=>setZoom(null)} aria-label="Close"><X size={18}/></button></div><div className="blueprint-stage">{safeSvg(zoom.svg)?<div style={{width:'100%',height:'100%'}} dangerouslySetInnerHTML={{__html:safeSvg(zoom.svg)}}/>:<span className="muted">No illustration returned.</span>}</div></div></div>}
+  </div>;
+}
+
+
+export function HistoryPage(){
+  const {user}=useAuth(); const navigate=useNavigate();
+  const [items,setItems]=useState([]); const [busy,setBusy]=useState(true); const [error,setError]=useState('');
+  useEffect(()=>{let live=true;getDeconstructions(user.id).then(data=>{if(live)setItems(data)}).catch(e=>{if(live)setError(e.message||'Unable to load history.')}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[user.id]);
+  return <div>
+    <div className="page-heading"><div><span className="eyebrow">Your saved work</span><h1>Deconstruction history</h1><p>Open a saved garment to review its reconstruction and pattern pieces.</p></div><button className="primary-button" onClick={()=>navigate('/new')}><Plus size={16}/> New deconstruction</button></div>
+    {error&&<div className="error-banner">{error}</div>}
+    {busy?<div className="panel loading-panel"><span className="spinner"/></div>:items.length===0?<div className="empty-state"><FileImage size={28} style={{margin:'0 auto',color:'#9b7839'}}/><h3>No saved deconstructions yet</h3><p>Your completed garment studies will appear here.</p><button className="primary-button" onClick={()=>navigate('/new')}>Start a deconstruction <ArrowRight size={15}/></button></div>:<div className="history-grid">{items.map(item=><article className="history-card" key={item.id} onClick={()=>navigate('/deconstructions/'+item.id)}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type||'Saved garment'}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type||'Garment study'}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></article>)}</div>}
   </div>;
 }

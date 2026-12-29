@@ -123,3 +123,39 @@
 .worker-research-sources{display:flex;flex-direction:column;gap:6px;margin:12px 0;padding:10px 12px;border:1px solid #e8dfcc;border-radius:10px;background:#faf8f3}
 .worker-research-sources strong{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#80632f}
 .worker-research-sources a{font-size:11px;line-height:1.45;color:#51452e;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+
+
+/* Studio polish: contrast, focused assistant canvas and uncluttered comparison layout */
+.topbar .icon-button{color:#111!important;background:#fff;border-color:#d8d4ca}
+.topbar .icon-button svg{color:#111!important;stroke:#111;opacity:1}
+.topbar .icon-button:hover{background:#f2efe8;border-color:#b99a5c}
+.studio-recent-heading{display:flex;align-items:center;gap:8px}
+.studio-recent-heading .text-button{margin-left:auto}
+.tailorix-assistant-head-actions{display:flex;align-items:center;gap:6px}
+.tailorix-assistant-head-actions .icon-button{color:#111;font-weight:800}
+.tailorix-assistant-panel.is-expanded{inset:14px;right:14px;bottom:14px;width:auto;height:auto;max-height:none;border-radius:20px;z-index:120;box-shadow:0 24px 90px #0005}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-messages{padding:clamp(18px,4vw,42px);gap:18px}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-welcome,.tailorix-assistant-panel.is-expanded .tailorix-assistant-answer-turn,.tailorix-assistant-panel.is-expanded .tailorix-assistant-user-turn{width:min(850px,100%);margin-left:auto;margin-right:auto}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-answer{font-size:14px;line-height:1.8;padding:16px 19px}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-user-message{font-size:13px;line-height:1.65}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-compose{padding:16px clamp(18px,4vw,42px)}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-compose textarea{max-width:900px;display:block;margin:0 auto;font-size:14px;padding:14px}
+.tailorix-assistant-panel.is-expanded .tailorix-assistant-compose>div,.tailorix-assistant-panel.is-expanded .tailorix-assistant-research-toggle,.tailorix-assistant-panel.is-expanded .tailorix-assistant-compose>small{max-width:900px;margin-left:auto;margin-right:auto}
+.tailorix-assistant-sources{gap:8px;padding:13px}
+.tailorix-assistant-sources a{align-items:center;padding:8px 9px;border-radius:8px;background:#faf9f6;text-decoration:none}
+.tailorix-assistant-sources a:hover{background:#f0ece2}
+.tailorix-assistant-sources .assistant-source-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tailorix-assistant-sources .assistant-source-copy b{font-size:11px;font-weight:700}
+.tailorix-assistant-sources .assistant-source-copy small{font-size:9px;color:#777}
+.worker-compare-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.worker-source-reference{min-width:0;background:#fff;border:1px solid #e5e2da;border-radius:15px;overflow:hidden;color:#111}
+.worker-source-image{height:280px;min-height:280px;display:grid;place-items:center;padding:14px;background:#faf9f6}
+.worker-source-image img{max-width:100%;max-height:100%;object-fit:contain}
+.doctor-inspection-toggle{display:flex;align-items:center;justify-content:center;gap:7px;width:calc(100% - 28px);margin:12px 14px 0;padding:10px;border:1px solid #d9d2c2;border-radius:9px;background:#faf8f2;color:#5d4a29;font-size:10px;font-weight:800}
+.doctor-inspection-toggle.active{background:#171817;color:#fff;border-color:#171817}
+.worker-image-stage{cursor:default}
+.worker-image-stage.doctor-inspection-active{cursor:crosshair;outline:2px solid #b49455;outline-offset:-2px}
+.worker-image-stage:not(.doctor-inspection-active) .worker-tap-pin{display:none}
+.worker-image-stage .worker-tap-hint{max-width:90%;white-space:normal;text-align:center}
+@media(max-width:900px){.worker-compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.worker-compare-grid .worker-doctor-card{grid-column:1/-1}}
+@media(max-width:640px){.tailorix-assistant-panel.is-expanded{inset:0;border-radius:0}.worker-compare-grid{grid-template-columns:1fr}.worker-compare-grid .worker-doctor-card{grid-column:auto}.worker-source-image{height:220px;min-height:220px}.studio-recent-heading{flex-wrap:wrap}.studio-recent-heading .text-button{margin-left:auto}}

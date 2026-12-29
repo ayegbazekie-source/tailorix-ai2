@@ -16,7 +16,7 @@ export function AppShell({ children }) {
   const tierLabel = tier === 'pro_max' ? 'PRO MAX' : tier.toUpperCase();
   const location = useLocation();
   const navigate = useNavigate();
-  const active = location.pathname === '/studio' ? 'studio' : location.pathname === '/new' ? 'new' : 'history';
+  const active = location.pathname === '/studio' ? 'studio' : location.pathname === '/new' ? 'new' : location.pathname === '/history' ? 'history' : 'studio';
   const leave = async () => { await signOut(); navigate('/login', { replace: true }); };
   React.useEffect(()=>{if(location.search.includes('payment=success')){refreshProfile?.(user?.id);setUpgradeOpen(false);}},[location.search,user?.id]);
   const checkout = async planCode => { if(!user?.id||!user?.email){setCheckoutError('Please sign in with your account email before checkout.');return;}setCheckoutBusy(planCode);setCheckoutError('');try{const result=await initializePaystackCheckout({userId:user.id,email:user.email,planCode});window.location.href=result.authorizationUrl;}catch(error){setCheckoutError(error.message||'Unable to start Paystack checkout.');}finally{setCheckoutBusy('');} };
@@ -46,7 +46,7 @@ export function AppShell({ children }) {
     <nav className="mobile-nav">
       <Link className={active === 'studio' ? 'active' : ''} to="/studio"><LayoutDashboard size={19} /><span>Studio</span></Link>
       <Link className={active === 'new' ? 'active' : ''} to="/new"><Plus size={21} /><span>New</span></Link>
-      <Link className={active === 'history' ? 'active' : ''} to="/studio"><Scissors size={19} /><span>History</span></Link>
+      <Link className={active === 'history' ? 'active' : ''} to="/history"><Scissors size={19} /><span>History</span></Link>
     </nav>
   </div>;
 }

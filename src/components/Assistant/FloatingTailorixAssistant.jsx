@@ -10,6 +10,20 @@ const toDataUrl = blob => new Promise((resolve,reject) => {
   reader.readAsDataURL(blob);
 });
 
+function renderFormattedAnswer(content='') {
+  return String(content).split(String.fromCharCode(10)).map((line,index)=>{
+    const value=line.trim();
+    if(!value) return <div className="assistant-paragraph-gap" key={index}/>;
+    if(value.startsWith('### ')) return <h4 key={index}>{value.slice(4)}</h4>;
+    if(value.startsWith('## ')) return <h3 key={index}>{value.slice(3)}</h3>;
+    if(value.startsWith('# ')) return <h2 key={index}>{value.slice(2)}</h2>;
+    if(value.startsWith('- ') || value.startsWith('* ')) return <ul key={index}><li>{value.slice(2)}</li></ul>;
+    const numbered=value.match(/^\\d+[.)]\\s/);
+    if(numbered) return <ol key={index}><li>{value.replace(/^\\d+[.)]\\s/,'')}</li></ol>;
+    return <p key={index}>{value}</p>;
+  });
+}
+
 function safeSourceUrl(value) {
   try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''; }
   catch { return ''; }
@@ -18,6 +32,7 @@ function safeSourceUrl(value) {
 /** Studio-wide professional tailoring assistant. Photo analysis stays in Deconstruct. */
 export default function FloatingTailorixAssistant() {
   const [open,setOpen] = useState(false);
+  const [expanded,setExpanded] = useState(false);
   const [draft,setDraft] = useState('');
   const [messages,setMessages] = useState([]);
   const [research,setResearch] = useState(false);
@@ -97,18 +112,18 @@ export default function FloatingTailorixAssistant() {
     <button type="button" className="tailorix-assistant-fab" onClick={()=>setOpen(v=>!v)} aria-label={open?'Close Tailorix AI Assistant':'Open Tailorix AI Assistant'} aria-expanded={open}>
       {open?<X size={21}/>:<><Bot size={20}/><span>AI Assistant</span></>}
     </button>
-    {open&&<section className="tailorix-assistant-panel" role="dialog" aria-modal="false" aria-label="Tailorix AI Assistant">
+    {open&&<section className={`tailorix-assistant-panel${expanded ? " is-expanded" : ""}`} role="dialog" aria-modal="false" aria-label="Tailorix AI Assistant">
       <header className="tailorix-assistant-head">
         <div className="tailorix-assistant-avatar"><Bot size={19}/></div>
         <div><strong>Tailorix AI Assistant</strong><small>Professional tailoring companion</small></div>
-        <button type="button" className="icon-button" onClick={()=>setOpen(false)} aria-label="Close assistant"><X size={17}/></button>
+        <div className="tailorix-assistant-head-actions"><button type="button" className="icon-button" onClick={()=>setExpanded(v=>!v)} aria-label="Expand or minimize assistant">{expanded ? "↙" : "↗"}</button><button type="button" className="icon-button" onClick={()=>{setOpen(false);setExpanded(false)}} aria-label="Close assistant"><X size={17}/></button></div>
       </header>
       <div className="tailorix-assistant-messages" aria-live="polite">
         {!messages.length&&<div className="tailorix-assistant-welcome"><span className="eyebrow">TAILORIX INTELLIGENCE</span><h3>How can I help with your tailoring work?</h3><p>Ask about pattern drafting, garment construction, sewing methods, fitting and finishing. Turn on Live Research when you need current information from the wider web.</p></div>}
         {messages.map((message,index)=><article className={message.role==='user'?'tailorix-assistant-user-turn':'tailorix-assistant-answer-turn'} key={index}>
           {message.role==='assistant'&&<span className="tailorix-assistant-answer-label"><Sparkles size={12}/> TAILORIX ASSISTANT</span>}
-          <div className={message.role==='user'?'tailorix-assistant-user-message':'tailorix-assistant-answer'}>{message.content}</div>
-          {message.sources?.length>0&&<div className="tailorix-assistant-sources"><strong><Globe2 size={13}/> Research sources</strong>{message.sources.map((source,i)=>{const href=safeSourceUrl(source.url);return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href}<span>↗</span></a>:null;})}</div>}
+          <div className={message.role==='user'?'tailorix-assistant-user-message':'tailorix-assistant-answer'}>{message.role==='assistant'?renderFormattedAnswer(message.content):message.content}</div>
+          {message.sources?.length>0&&<div className="tailorix-assistant-sources"><strong><Globe2 size={13}/> Research sources</strong>{message.sources.map((source,i)=>{const href=safeSourceUrl(source.url);return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer"><span className="assistant-source-copy"><b>{source.title||new URL(href).hostname}</b><small>{new URL(href).hostname}</small></span><span>↗</span></a>:null;})}</div>}
         </article>)}
         {busy&&<div className="tailorix-assistant-loading"><Loader2 size={16}/> {research?'Researching and preparing an answer…':'Preparing your answer…'}</div>}
         {error&&<div className="tailorix-assistant-error" role="alert">{error}</div>}
@@ -117,7 +132,7 @@ export default function FloatingTailorixAssistant() {
       </div>
       <form className="tailorix-assistant-compose" onSubmit={send}>
         <label className="tailorix-assistant-research-toggle"><input type="checkbox" checked={research} onChange={e=>setResearch(e.target.checked)} disabled={busy}/><Globe2 size={14}/><span>Live Research</span><small>{research?'Web sources enabled':'Use web sources for current questions'}</small></label>
-        <textarea rows="2" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a tailoring question…" aria-label="Tailoring question" disabled={busy||transcribing}/>
+        <textarea rows="2" value={draft} onFocus={()=>setExpanded(true)} onChange={e=>setDraft(e.target.value)} placeholder="Write a tailoring question…" aria-label="Tailoring question" disabled={busy||transcribing}/>
         <div>
           <button type="button" className={recording?'tailorix-assistant-recording':'tailorix-assistant-voice'} onClick={recording?stopRecording:startRecording} disabled={busy||transcribing} aria-label={recording?'Stop recording':'Record a voice question'}>
             {transcribing?<><Loader2 size={16} className="tailorix-spin"/> Transcribing…</>:recording?<><MicOff size={16}/> Stop recording</>:<><Mic size={16}/> Voice</>}

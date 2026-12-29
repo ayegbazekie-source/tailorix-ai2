@@ -43,7 +43,7 @@ export default function FloatingTailorixAssistant() {
     const next = [...messages,{role:'user',content:value}];
     setMessages(next); setDraft(''); setError(''); setBusy(true);
     try {
-      const result = await chatWithTailorixAssistant({messages:next.map(({role,content})=>({role,content})),research});
+      const result = await chatWithTailorixAssistant({messages:next.slice(-12).map(({role,content})=>({role,content})),research});
       if (!result?.answer) throw new Error('The Assistant returned an empty response. Please try again.');
       setMessages(current=>[...current,{role:'assistant',content:result.answer,sources:Array.isArray(result.sources)?result.sources:[],researchUsed:result.researchUsed===true}]);
     } catch (err) {

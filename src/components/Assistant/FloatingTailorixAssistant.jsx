@@ -10,6 +10,20 @@ const toDataUrl = blob => new Promise((resolve,reject) => {
   reader.readAsDataURL(blob);
 });
 
+function renderFormattedAnswer(content='') {
+  return String(content).split(String.fromCharCode(10)).map((line,index)=>{
+    const value=line.trim();
+    if(!value) return <div className="assistant-paragraph-gap" key={index}/>;
+    if(value.startsWith('### ')) return <h4 key={index}>{value.slice(4)}</h4>;
+    if(value.startsWith('## ')) return <h3 key={index}>{value.slice(3)}</h3>;
+    if(value.startsWith('# ')) return <h2 key={index}>{value.slice(2)}</h2>;
+    if(value.startsWith('- ') || value.startsWith('* ')) return <ul key={index}><li>{value.slice(2)}</li></ul>;
+    const numbered=value.match(/^\\d+[.)]\\s/);
+    if(numbered) return <ol key={index}><li>{value.replace(/^\\d+[.)]\\s/,'')}</li></ol>;
+    return <p key={index}>{value}</p>;
+  });
+}
+
 function safeSourceUrl(value) {
   try { const url = new URL(value); return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''; }
   catch { return ''; }
@@ -108,8 +122,8 @@ export default function FloatingTailorixAssistant() {
         {!messages.length&&<div className="tailorix-assistant-welcome"><span className="eyebrow">TAILORIX INTELLIGENCE</span><h3>How can I help with your tailoring work?</h3><p>Ask about pattern drafting, garment construction, sewing methods, fitting and finishing. Turn on Live Research when you need current information from the wider web.</p></div>}
         {messages.map((message,index)=><article className={message.role==='user'?'tailorix-assistant-user-turn':'tailorix-assistant-answer-turn'} key={index}>
           {message.role==='assistant'&&<span className="tailorix-assistant-answer-label"><Sparkles size={12}/> TAILORIX ASSISTANT</span>}
-          <div className={message.role==='user'?'tailorix-assistant-user-message':'tailorix-assistant-answer'}>{message.content}</div>
-          {message.sources?.length>0&&<div className="tailorix-assistant-sources"><strong><Globe2 size={13}/> Research sources</strong>{message.sources.map((source,i)=>{const href=safeSourceUrl(source.url);return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href}<span>↗</span></a>:null;})}</div>}
+          <div className={message.role==='user'?'tailorix-assistant-user-message':'tailorix-assistant-answer'}>{message.role==='assistant'?renderFormattedAnswer(message.content):message.content}</div>
+          {message.sources?.length>0&&<div className="tailorix-assistant-sources"><strong><Globe2 size={13}/> Research sources</strong>{message.sources.map((source,i)=>{const href=safeSourceUrl(source.url);return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer"><span className="assistant-source-copy"><b>{source.title||new URL(href).hostname}</b><small>{new URL(href).hostname}</small></span><span>↗</span></a>:null;})}</div>}
         </article>)}
         {busy&&<div className="tailorix-assistant-loading"><Loader2 size={16}/> {research?'Researching and preparing an answer…':'Preparing your answer…'}</div>}
         {error&&<div className="tailorix-assistant-error" role="alert">{error}</div>}

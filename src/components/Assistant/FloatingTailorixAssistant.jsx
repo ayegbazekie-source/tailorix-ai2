@@ -10,17 +10,60 @@ const toDataUrl = blob => new Promise((resolve,reject) => {
   reader.readAsDataURL(blob);
 });
 
+function renderInlineMarkdown(text,keyPrefix='inline') {
+  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  return text.split(pattern).filter(Boolean).map((part,index)=>{
+    const key=keyPrefix+'-'+index;
+    if(part.startsWith('**')&&part.endsWith('**')) return <strong key={key}>{part.slice(2,-2)}</strong>;
+    if(part.startsWith('__')&&part.endsWith('__')) return <strong key={key}>{part.slice(2,-2)}</strong>;
+    if(part.startsWith('*')&&part.endsWith('*')) return <em key={key}>{part.slice(1,-1)}</em>;
+    if(part.startsWith('_')&&part.endsWith('_')) return <em key={key}>{part.slice(1,-1)}</em>;
+    if(part.startsWith('`')&&part.endsWith('`')) return <code key={key}>{part.slice(1,-1)}</code>;
+    const link=part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if(link){const href=safeSourceUrl(link[2]);return href?<a key={key} href={href} target="_blank" rel="noopener noreferrer">{link[1]}</a>:link[1];}
+    return part;
+  });
+}
+
 function renderFormattedAnswer(content='') {
-  return String(content).split(String.fromCharCode(10)).map((line,index)=>{
-    const value=line.trim();
-    if(!value) return <div className="assistant-paragraph-gap" key={index}/>;
-    if(value.startsWith('### ')) return <h4 key={index}>{value.slice(4)}</h4>;
-    if(value.startsWith('## ')) return <h3 key={index}>{value.slice(3)}</h3>;
-    if(value.startsWith('# ')) return <h2 key={index}>{value.slice(2)}</h2>;
-    if(value.startsWith('- ') || value.startsWith('* ')) return <ul key={index}><li>{value.slice(2)}</li></ul>;
-    const numbered=value.match(/^\\d+[.)]\\s/);
-    if(numbered) return <ol key={index}><li>{value.replace(/^\\d+[.)]\\s/,'')}</li></ol>;
-    return <p key={index}>{value}</p>;
+  const lines=String(content).replace(/\r/g,'').split('\n');
+  const blocks=[];
+  let paragraph=[];
+  let list=[];
+  let listType='';
+  const flushParagraph=()=>{if(paragraph.length){blocks.push({type:'p',text:paragraph.join(' ')});paragraph=[];}};
+  const flushList=()=>{if(list.length){blocks.push({type:listType,items:list});list=[];listType='';}};
+  lines.forEach((raw)=>{
+    const line=raw.trim();
+    if(!line){flushParagraph();flushList();return;}
+    const heading=line.match(/^(#{1,3})\s+(.+)$/);
+    if(heading){flushParagraph();flushList();blocks.push({type:'h'+heading[1].length,text:heading[2]});return;}
+    const bullet=line.match(/^[-*+]\s+(.+)$/);
+    const numbered=line.match(/^\d+[.)]\s+(.+)$/);
+    if(bullet||numbered){
+      flushParagraph();
+      const type=bullet?'ul':'ol';
+      if(listType&&listType!==type)flushList();
+      listType=type;list.push((bullet||numbered)[1]);return;
+    }
+    flushList();
+    const sectionTitle=line.match(/^\*\*(\d+[.)]?\s+[^*]+)\*\*$/);
+    if(sectionTitle){flushParagraph();blocks.push({type:'h3',text:sectionTitle[1]});return;}
+    if(/^---+$/.test(line)){flushParagraph();blocks.push({type:'hr'});return;}
+    paragraph.push(line);
+  });
+  flushParagraph();flushList();
+  return blocks.map((block,index)=>{
+    const key='answer-block-'+index;
+    if(block.type==='hr')return <hr key={key}/>;
+    if(block.type==='h1')return <h2 key={key}>{renderInlineMarkdown(block.text,key)}</h2>;
+    if(block.type==='h2')return <h3 key={key}>{renderInlineMarkdown(block.text,key)}</h3>;
+    if(block.type==='h3')return <h4 key={key}>{renderInlineMarkdown(block.text,key)}</h4>;
+    if(block.type==='ul'||block.type==='ol'){
+      const List=block.type==='ul'?'ul':'ol';
+      return <List key={key}>{block.items.map((item,itemIndex)=><li key={itemIndex}>{renderInlineMarkdown(item,key+'-'+itemIndex)}</li>)}</List>;
+    }
+    return <p key={key}>{renderInlineMarkdown(block.text,key)}</p>;
   });
 }
 

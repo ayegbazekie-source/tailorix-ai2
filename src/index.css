@@ -119,3 +119,7 @@
 @keyframes tailorix-spin{to{transform:rotate(360deg)}}
 .tailorix-assistant-compose textarea:disabled{opacity:.7}
 @media(max-width:640px){.tailorix-assistant-research-toggle{grid-template-columns:15px 16px auto;row-gap:3px}.tailorix-assistant-research-toggle small{grid-column:2/4;justify-self:start}}
+
+.worker-research-sources{display:flex;flex-direction:column;gap:6px;margin:12px 0;padding:10px 12px;border:1px solid #e8dfcc;border-radius:10px;background:#faf8f3}
+.worker-research-sources strong{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#80632f}
+.worker-research-sources a{font-size:11px;line-height:1.45;color:#51452e;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}

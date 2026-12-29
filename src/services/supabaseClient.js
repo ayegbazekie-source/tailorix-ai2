@@ -147,3 +147,14 @@ export async function initializePaystackCheckout({userId,email,planCode}){
   if(!payload.authorizationUrl)throw new Error('Paystack did not return an authorization URL.');
   return payload;
 }
+
+export async function chatWithTailorixAssistant({messages,research=false}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/assistant/chat`,{method:'POST',headers,body:JSON.stringify({messages,research})});
+  return readSubscriptionApi(response,'Tailorix AI Assistant');
+}
+export async function transcribeTailorixAssistantAudio(audio){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/assistant/transcribe`,{method:'POST',headers,body:JSON.stringify({audio})});
+  return readSubscriptionApi(response,'Voice transcription');
+}

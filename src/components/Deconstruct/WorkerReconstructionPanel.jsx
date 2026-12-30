@@ -55,7 +55,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
     return { x: (clientX - b.left) / b.width, y: (clientY - b.top) / b.height };
   };
   const cropSelectedRegion = async rect => {
-    const bitmap = new Image(); bitmap.crossOrigin = 'anonymous'; bitmap.src = record.original_image_url;
+    const bitmap = new Image(); bitmap.crossOrigin = 'anonymous'; bitmap.src = image;
     await new Promise((resolve, reject) => { bitmap.onload = resolve; bitmap.onerror = () => reject(new Error('Could not load the original garment image for cropping.')); });
     const sx = Math.floor(rect.x * bitmap.naturalWidth), sy = Math.floor(rect.y * bitmap.naturalHeight);
     const sw = Math.max(1, Math.min(bitmap.naturalWidth - sx, Math.ceil(rect.width * bitmap.naturalWidth)));
@@ -87,7 +87,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
     const point = normalizedPoint(event.clientX, event.clientY, event.currentTarget);
     const start = selectionStart.current; selectionStart.current = null;
     if (!point) { setDraftRect(null); return; }
-    const rect = { x: Math.min(start.x, point.x), y: Math.min(start.y, point.y), width: Math.abs(point.x-point.x), height: Math.abs(start.y-point.y) };
+    const rect = { x: Math.min(start.x, point.x), y: Math.min(start.y, point.y), width: Math.abs(start.x-point.x), height: Math.abs(start.y-point.y) };
     rect.width = Math.abs(start.x-point.x);
     if (rect.width < 0.012 || rect.height < 0.012) { setDraftRect(null); return; }
     setSelectionBusy(true); setError('');
@@ -150,7 +150,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       <div className="worker-visual-card">
         <div className="worker-card-head"><strong>{renderMode === 'ghost_3d' ? '3D Ghost Mannequin Studio' : '2D Clean Line-Art Reconstruction'}</strong><span className="worker-tier-badge">{renderMode === 'ghost_3d' ? 'PRO MAX · 3D' : '2D RECONSTRUCTION'}</span></div>
         {pending ? <div className="worker-render-placeholder"><Target size={28}/><strong>Visual rendering is preparing</strong><p>Visual rendering will appear once OpenAI billing is active — pattern pieces and seam audit below are live.</p></div> :
-          <div className={`worker-image-stage${doctorActive ? " doctor-inspection-active" : ""}`} onClick={handleTap} onPointerDown={beginRegionSelection} onPointerMove={moveRegionSelection} onPointerUp={finishRegionSelection} onPointerCancel={()=>{selectionStart.current=null;setDraftRect(null)}} role="button" tabIndex={0} aria-label="Tap a point or draw a rectangle around a garment detail" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
+          <div className={`worker-image-stage${doctorActive ? " doctor-inspection-active" : ""}${selectionMode ? " worker-region-mode" : ""}`} onClick={handleTap} onPointerDown={beginRegionSelection} onPointerMove={moveRegionSelection} onPointerUp={finishRegionSelection} onPointerCancel={()=>{selectionStart.current=null;setDraftRect(null)}} role="button" tabIndex={0} aria-label="Tap a point or draw a rectangle around a garment detail" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
             <img src={image} alt={renderMode === 'ghost_3d' ? '3D Ghost Mannequin reconstruction' : '2D clean line-art reconstruction'}/><button type="button" className="worker-image-expand" onClick={e=>{e.stopPropagation();setZoomImage(image)}} aria-label="Expand reconstruction image"><Expand size={16}/></button>
             {tap && <span className="worker-tap-pin" style={{left:(tap.x*100)+'%',top:(tap.y*100)+'%'}}><Target size={22}/></span>}
             {(selectionRect || draftRect) && <span className="worker-region-selection" style={{left:((selectionRect||draftRect).x*100)+'%',top:((selectionRect||draftRect).y*100)+'%',width:((selectionRect||draftRect).width*100)+'%',height:((selectionRect||draftRect).height*100)+'%'}}/>}

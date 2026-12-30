@@ -31,7 +31,8 @@ function AppRoutes() {
     <Route path="/studio" element={<Protected><AppShell><DashboardPage /></AppShell></Protected>} />
     <Route path="/history" element={<Protected><AppShell><HistoryPage /></AppShell></Protected>} />
     <Route path="/new" element={<Protected><AppShell><NewDeconstructionPage /></AppShell></Protected>} />
-    <Route path="/deconstructions/:id/patterns" element={<Protected><AppShell><PatternDraftingPage /></AppShell></Protected>} />\n    <Route path="/deconstructions/:id" element={<Protected><AppShell><DeconstructionBoardPage /></AppShell></Protected>} />
+    <Route path="/deconstructions/:id/patterns" element={<Protected><AppShell><PatternDraftingPage /></AppShell></Protected>} />
+    <Route path="/deconstructions/:id" element={<Protected><AppShell><DeconstructionBoardPage /></AppShell></Protected>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;
 }

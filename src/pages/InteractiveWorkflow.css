@@ -90,3 +90,23 @@
 .pattern-reference-item small{font-size:9px;color:#857e71}
 @media(max-width:1050px){.pattern-drafting-layout{grid-template-columns:minmax(0,1fr)}.pattern-doctor-column{position:static}.pattern-doctor-column .pattern-doctor-only{max-width:none}}
 @media(max-width:640px){.workflow-stepper{gap:6px}.workflow-step{font-size:9px;padding:7px 9px}.step-forward-panel{align-items:flex-start;flex-direction:column}.step-forward-panel .primary-button{width:100%;justify-content:center}.pattern-canvas-toolbar{align-items:flex-start;flex-direction:column}.pattern-canvas-actions{width:100%;justify-content:flex-end}.pattern-canvas-stage{height:56vh;min-height:300px;padding:12px}.pattern-piece-list{grid-template-columns:1fr}.pattern-reference-grid{grid-template-columns:1fr}.pattern-reference-item img,.pattern-reference-svg{height:180px}.pattern-drafting-page .board-top{flex-direction:column}}
+
+
+/* Stage 2 — labelled multi-view upload */
+.garment-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.garment-view-card{min-width:0;border:1px solid #e6e0d5;border-radius:13px;padding:11px;background:#fbfaf7}
+.garment-view-card.supplied{border-color:#cdb98f;background:#fffdf8}
+.garment-view-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.garment-view-title strong{font-size:12px;color:#302d27}
+.garment-view-title span{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#817969}
+.garment-view-card>img{width:100%;height:155px;object-fit:contain;border-radius:8px;background:#f0eee8}
+.garment-view-card>small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:7px;color:#777;font-size:10px}
+.garment-view-empty{height:155px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:1px dashed #cfc8ba;border-radius:8px;color:#81775f;font-size:11px;cursor:pointer}
+.garment-view-empty input{max-width:160px;font-size:10px}
+.garment-view-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.garment-view-actions .text-button{font-size:10px}
+.garment-view-note{font-size:11px;line-height:1.6;color:#716b60}
+.garment-view-dependency{padding:13px;margin:14px 0;border:1px solid #e7dfcf;border-radius:11px;background:#f8f5ee}
+.garment-view-dependency strong{font-size:11px;color:#4d4028}
+.garment-view-dependency p{font-size:11px;line-height:1.6;color:#6d6659;margin:5px 0 0}
+@media(max-width:520px){.garment-view-grid{grid-template-columns:1fr}.garment-view-card>img,.garment-view-empty{height:190px}.garment-view-actions{gap:12px}}

@@ -77,10 +77,10 @@ export function DashboardPage(){
 }
 
 export function NewDeconstructionPage(){
-  const {user}=useAuth();const navigate=useNavigate();const [garmentType,setGarmentType]=useState('');const [measurements,setMeasurements]=useState(emptyMeasurements);const [rules,setRules]=useState(DEFAULT_RULES);const [file,setFile]=useState(null);const [preview,setPreview]=useState('');const [busy,setBusy]=useState(false);const [stage,setStage]=useState(0);const [error,setError]=useState('');
+  const {user}=useAuth();const navigate=useNavigate();const [garmentType,setGarmentType]=useState('');const [measurements,setMeasurements]=useState(emptyMeasurements);const [rules,setRules]=useState(DEFAULT_RULES);const [file,setFile]=useState(null);const [preview,setPreview]=useState('');const [busy,setBusy]=useState(false);const [stage,setStage]=useState(0);const [elapsedSeconds,setElapsedSeconds]=useState(0);const [error,setError]=useState('');
   const stages=['Uploading your garment reference…','Analyzing garment seams with Vision AI…','Drafting digital pattern pieces…','Preparing your reconstruction board…'];
   useEffect(()=>{if(!file)return;const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file]);
-  useEffect(()=>{if(!busy)return;const timer=setInterval(()=>setStage(s=>(s+1)%stages.length),4200);return()=>clearInterval(timer)},[busy]);
+  useEffect(()=>{if(!busy){setElapsedSeconds(0);return;}const started=Date.now();const clock=setInterval(()=>setElapsedSeconds(Math.floor((Date.now()-started)/1000)),1000);const timer=setInterval(()=>setStage(s=>(s+1)%stages.length),5200);return()=>{clearInterval(clock);clearInterval(timer)}},[busy]);
   const submit=async(e)=>{e.preventDefault();setError('');if(!file){setError('Please choose a garment photo first.');return}
     const garmentTypeValue=garmentType.trim()||'Auto-detect from uploaded garment image';
     const numeric=Object.fromEntries(MEASUREMENTS.map(([key,label])=>[key,Number(measurements[key])]));
@@ -98,7 +98,7 @@ export function NewDeconstructionPage(){
         .catch(saveError=>navigate('/deconstructions/result',{replace:true,state:{deconstruction,saveError:saveError?.message||'The board is ready, but saving to your studio failed.'}}));
     }catch(err){setError(err.message||'Something went wrong while preparing this deconstruction.');setBusy(false)}
   };
-  if(busy)return <div className="panel loading-panel"><div>{preview&&<img className="upload-progress-preview" src={preview} alt="Selected garment preview"/>}<span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stages[stage]}</h2><p>Tailorix is studying your reference and preparing the pattern breakdown.</p><span className="eyebrow">Please keep this page open</span></div></div>;
+  if(busy)return <div className="panel loading-panel"><div>{preview&&<img className="upload-progress-preview" src={preview} alt="Selected garment preview"/>}<span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stages[stage]}</h2><p>Please wait while Tailorix studies your garment and prepares the results. Processing time varies with image complexity and service availability.</p><span className="eyebrow" role="status">Elapsed time: {Math.floor(elapsedSeconds/60)}:{String(elapsedSeconds%60).padStart(2,'0')} · Please keep this page open</span></div></div>;
   return <div><div className="page-heading"><div><Link to="/studio" className="muted" style={{fontSize:12,display:'inline-flex',gap:6,alignItems:'center'}}><ArrowLeft size={14}/> Back to studio</Link><span className="eyebrow" style={{display:'block',marginTop:18}}>New study · 01</span><h1>Garment deconstruction</h1><p>Give the intelligence engine the reference and measurements it needs.</p></div></div>
     <form onSubmit={submit}><div className="form-layout">
       <section className="panel"><h2>01 · Garment reference</h2><label className="upload-box" htmlFor="garment-reference-file"><input id="garment-reference-file" className="upload-file-input" type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>{preview?<img src={preview} alt="Garment preview"/>:<div><UploadCloud size={27} color="#a1844c"/><strong>Choose a garment photo</strong><span>Tap anywhere to use your camera or select an image from your gallery.</span></div>}</label>

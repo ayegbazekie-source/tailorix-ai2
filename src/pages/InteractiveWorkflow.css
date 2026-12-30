@@ -110,3 +110,12 @@
 .garment-view-dependency strong{font-size:11px;color:#4d4028}
 .garment-view-dependency p{font-size:11px;line-height:1.6;color:#6d6659;margin:5px 0 0}
 @media(max-width:520px){.garment-view-grid{grid-template-columns:1fr}.garment-view-card>img,.garment-view-empty{height:190px}.garment-view-actions{gap:12px}}
+
+/* Tailor Doctor rectangle inspection */
+.worker-selection-tools{display:flex;gap:8px;margin:10px 0}
+.worker-selection-tools button{flex:1;border:1px solid #d8d3c9;border-radius:8px;padding:8px 10px;background:#fff;color:#222;font-size:12px;font-weight:700}
+.worker-selection-tools button.active{background:#172b4d;border-color:#172b4d;color:#fff}
+.worker-image-stage.worker-region-mode{cursor:crosshair;touch-action:none}
+.worker-region-selection{position:absolute;z-index:3;display:block;border:2px solid #1677ff;background:rgba(22,119,255,.16);pointer-events:none;box-sizing:border-box}
+.worker-region-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #b8d6ff;border-radius:8px;background:#eff6ff;color:#17365d;font-size:11px}
+.worker-region-summary button{border:0;border-radius:6px;padding:5px 8px;background:#dbeafe;color:#17365d;font-weight:700}

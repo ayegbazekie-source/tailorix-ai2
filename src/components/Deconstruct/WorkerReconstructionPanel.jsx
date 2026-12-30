@@ -121,6 +121,15 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       setError(err.message || 'Tailor Doctor could not respond.');
     } finally { setBusy(false); }
   };
+  // Debounce completed region selections before starting the visual consultation.
+  React.useEffect(() => {
+    if (!doctorActive || !selectionRect || !selectedCropImage || selectionBusy || busy || pending) return;
+    const prompt = focusPiece
+      ? `Examine the selected region of the ${focusPiece}. Explain the visible construction, relevant seams and how this area should be assembled. Separate visible evidence from anything that cannot be confirmed.`
+      : "Examine the selected garment region. Identify the visible pattern piece or construction area, explain its seams and attachment method, and give practical tailoring guidance. Separate visible evidence from anything that cannot be confirmed.";
+    const timer = window.setTimeout(() => { setQuestion(prompt); ask(prompt); }, 700);
+    return () => window.clearTimeout(timer);
+  }, [doctorActive, selectionRect, selectedCropImage, selectionBusy, busy, pending, focusPiece]);
   if (doctorOnly) return <aside className="worker-doctor-card pattern-doctor-only">
     <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor · Pattern refinement</strong><span className="worker-credit-cost">1 credit / visual guide</span></div>
     <p className="muted">Discuss a drafted piece, seam, fit concern or construction question using this deconstruction’s existing garment and pattern context.</p>
@@ -159,7 +168,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
         {profile?.plan_tier !== 'pro_max' && <button className="worker-upgrade-prompt" onClick={() => window.dispatchEvent(new Event('tailorix:upgrade'))}><Crown size={14}/> 3D Ghost Mannequin available on Pro Max</button>}
         {tap && <p className="worker-coordinates">Selected point · X {tap.x.toFixed(3)} · Y {tap.y.toFixed(3)}</p>}
         {selectionRect && <div className="worker-region-summary">Selected region · X {selectionRect.x.toFixed(3)} · Y {selectionRect.y.toFixed(3)} · W {selectionRect.width.toFixed(3)} · H {selectionRect.height.toFixed(3)} <button type="button" onClick={()=>{setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}>Clear</button></div>}
-        {selectionBusy && <p className="worker-inline-note">Preparing selected crop…</p>}
+        {selectionBusy && <p className="worker-inline-note" role="status">Preparing your selected region…</p>}{busy && <p className="worker-inline-note" role="status">Please wait — Tailor Doctor is examining this garment detail. This may take a little while.</p>}
       </div>
       <aside className="worker-doctor-card">
         <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setSelectionMode(false);setDraftRect(null);setTap(null);setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}><Target size={15}/>{doctorActive?"Inspection active · tap to pause":"Enable garment inspection"}</button>

@@ -28,3 +28,65 @@
 .refinement-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .save-status{font-size:12px;color:#333!important;margin:12px 0 0}
 @media(max-width:520px){.vision-card,.board-refinement{padding:15px}.add-measurement-row{align-items:stretch;flex-direction:column}.add-measurement-row button{width:100%}.refinement-actions>*{width:100%;justify-content:center}}
+
+
+/* Dedicated Step 3 pattern drafting workspace */
+.workflow-stepper{display:flex;align-items:center;gap:10px;margin:18px 0 22px;flex-wrap:wrap}
+.workflow-step{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #e5e0d6;border-radius:999px;background:#fff;color:#777;font-size:11px;font-weight:700}
+.workflow-step span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#eeeae1;color:#6d6048;font-size:10px}
+.workflow-step.complete{color:#6f5a31;border-color:#d8c8a7}
+.workflow-step.complete span{background:#e9dfca}
+.workflow-step.active{background:#1b1b19;border-color:#1b1b19;color:#fff}
+.workflow-step.active span{background:#c7a66a;color:#171613}
+.step-forward-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px;margin:22px 0;border:1px solid #e6dfd1;border-radius:16px;background:linear-gradient(120deg,#fffdf8,#f7f3e9)}
+.step-forward-panel h2{margin:5px 0;font-size:19px}
+.step-forward-panel p{margin:0;color:#777;font-size:12px}
+.pattern-drafting-page{min-width:0}
+.pattern-drafting-page .board-top{align-items:flex-start}
+.pattern-drafting-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:18px;align-items:start}
+.pattern-canvas-column{min-width:0;display:flex;flex-direction:column;gap:16px}
+.pattern-canvas-card,.pattern-piece-details,.pattern-reference-panel{min-width:0;border:1px solid #e7e2d8;border-radius:16px;background:#fff;overflow:hidden}
+.pattern-canvas-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 18px;border-bottom:1px solid #eee9df}
+.pattern-canvas-toolbar h2,.pattern-section-heading h2{margin:4px 0;font-size:18px}
+.pattern-canvas-toolbar p{margin:0;color:#8a857a;font-size:11px}
+.pattern-canvas-actions{display:flex;align-items:center;gap:8px}
+.pattern-canvas-actions>span{min-width:38px;text-align:center;color:#777;font-size:10px}
+.pattern-canvas-stage{height:min(68vh,760px);min-height:390px;overflow:auto;display:flex;align-items:center;justify-content:center;padding:22px;background:#f6f4ef;background-image:radial-gradient(#d9d3c7 0.7px,transparent 0.7px);background-size:18px 18px}
+.pattern-svg-content{transform-origin:center center;min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;transition:transform .15s ease}
+.pattern-svg-content svg{display:block;max-width:100%;max-height:none;height:auto}
+.pattern-empty-state{max-width:480px;text-align:center;padding:35px 22px;color:#817966}
+.pattern-empty-state svg{margin:0 auto 12px;color:#9c7c43}
+.pattern-empty-state h3{font-size:16px;color:#332e24;margin:0 0 8px}
+.pattern-empty-state p{font-size:12px;line-height:1.7;margin:0}
+.pattern-section-heading{padding:15px 18px;border-bottom:1px solid #eee9df}
+.pattern-piece-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:13px}
+.pattern-piece-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #e9e4da;border-radius:10px;background:#fbfaf7;text-align:left;color:#39352e}
+.pattern-piece-row.selected{border-color:#b89a61;background:#f5f0e5}
+.pattern-piece-row span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pattern-piece-row b{font-size:11px}
+.pattern-piece-row small{font-size:10px;color:#827c70}
+.pattern-piece-information{padding:0 14px 14px}
+.pattern-piece-information article{padding:12px;border:1px solid #e9e4da;border-radius:10px;background:#fffdf9;margin-top:8px}
+.pattern-piece-information h3{margin:0 0 5px;font-size:12px}
+.pattern-piece-information p,.pattern-piece-information small{font-size:11px;line-height:1.6;color:#777}
+.pattern-empty-note{padding:20px;color:#777;font-size:12px}
+.pattern-doctor-column{position:sticky;top:16px;min-width:0}
+.pattern-doctor-heading{padding:15px 17px;margin-bottom:10px;border:1px solid #e7e2d8;border-radius:14px;background:#fff}
+.pattern-doctor-heading h2{font-size:18px;margin:4px 0}
+.pattern-doctor-heading p{font-size:11px;color:#777;margin:0}
+.pattern-doctor-only{width:100%;min-width:0}
+.pattern-doctor-only>p{font-size:11px;line-height:1.6}
+.pattern-doctor-only .worker-presets{display:flex;flex-direction:column;gap:6px}
+.pattern-reference-panel{margin-bottom:16px;padding:14px}
+.pattern-reference-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pattern-reference-heading h2{margin:3px 0;font-size:16px}
+.pattern-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pattern-reference-item{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:10px;border:1px solid #e9e4da;border-radius:12px;background:#faf9f6;text-align:left}
+.pattern-reference-item:disabled{opacity:.6;cursor:not-allowed}
+.pattern-reference-item>span{font-size:11px;font-weight:750;color:#39352e}
+.pattern-reference-item img,.pattern-reference-svg{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+.pattern-reference-svg{display:grid;place-items:center;overflow:hidden}
+.pattern-reference-svg svg{max-width:100%;max-height:100%}
+.pattern-reference-item small{font-size:9px;color:#857e71}
+@media(max-width:1050px){.pattern-drafting-layout{grid-template-columns:minmax(0,1fr)}.pattern-doctor-column{position:static}.pattern-doctor-column .pattern-doctor-only{max-width:none}}
+@media(max-width:640px){.workflow-stepper{gap:6px}.workflow-step{font-size:9px;padding:7px 9px}.step-forward-panel{align-items:flex-start;flex-direction:column}.step-forward-panel .primary-button{width:100%;justify-content:center}.pattern-canvas-toolbar{align-items:flex-start;flex-direction:column}.pattern-canvas-actions{width:100%;justify-content:flex-end}.pattern-canvas-stage{height:56vh;min-height:300px;padding:12px}.pattern-piece-list{grid-template-columns:1fr}.pattern-reference-grid{grid-template-columns:1fr}.pattern-reference-item img,.pattern-reference-svg{height:180px}.pattern-drafting-page .board-top{flex-direction:column}}

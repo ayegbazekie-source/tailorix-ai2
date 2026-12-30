@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppShell } from './components/ui/AppShell';
 import { AuthPage, DashboardPage, HistoryPage } from './pages/StudioPages';
-import { NewDeconstructionPage, DeconstructionBoardPage } from './pages/InteractiveWorkflow';
+import { NewDeconstructionPage, DeconstructionBoardPage, PatternDraftingPage } from './pages/InteractiveWorkflow';
 import './index.css';
 
 class AppErrorBoundary extends React.Component {
@@ -31,6 +31,7 @@ function AppRoutes() {
     <Route path="/studio" element={<Protected><AppShell><DashboardPage /></AppShell></Protected>} />
     <Route path="/history" element={<Protected><AppShell><HistoryPage /></AppShell></Protected>} />
     <Route path="/new" element={<Protected><AppShell><NewDeconstructionPage /></AppShell></Protected>} />
+    <Route path="/deconstructions/:id/patterns" element={<Protected><AppShell><PatternDraftingPage /></AppShell></Protected>} />
     <Route path="/deconstructions/:id" element={<Protected><AppShell><DeconstructionBoardPage /></AppShell></Protected>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>;

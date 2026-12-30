@@ -17,7 +17,7 @@ function safeSvg(markup) {
   } catch { return ''; }
 }
 
-export default function WorkerReconstructionPanel({ record, pieces, user, profile, updateCredits }) {
+export default function WorkerReconstructionPanel({ record, pieces, user, profile, updateCredits, doctorOnly = false }) {
   const [tap, setTap] = useState(null);
   const [doctorActive, setDoctorActive] = useState(false);
   const [focusPiece, setFocusPiece] = useState('');
@@ -59,6 +59,23 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       setError(err.message || 'Tailor Doctor could not respond.');
     } finally { setBusy(false); }
   };
+  if (doctorOnly) return <aside className="worker-doctor-card pattern-doctor-only">
+    <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor · Pattern refinement</strong><span className="worker-credit-cost">1 credit / visual guide</span></div>
+    <p className="muted">Discuss a drafted piece, seam, fit concern or construction question using this deconstruction’s existing garment and pattern context.</p>
+    <label>Focus pattern piece</label>
+    <select value={focusPiece} onChange={e=>setFocusPiece(e.target.value)}><option value="">General pattern consultation</option>{pieces.map((piece,i)=><option key={piece.id||i} value={piece.name}>{piece.name}</option>)}</select>
+    <div className="worker-presets">{['Review this pattern piece for construction issues.','Explain how to join the selected seams.','What should I check before cutting this piece?'].map(item=><button type="button" key={item} onClick={()=>{setQuestion(item);ask(item)}}>{item}</button>)}</div>
+    <textarea rows="4" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Describe the pattern issue or ask for refinement guidance…"/>
+    <button className="primary-button" disabled={busy||!question.trim()} onClick={()=>ask()}><Send size={14}/>{busy?'Consulting…':'Ask Tailor Doctor'}</button>
+    {error&&<p className="worker-inline-note">{error}</p>}
+    {answer&&<div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier==='pro_max'?'Pro Max · 3D ghost-mannequin repair visual':'2D technical line-art repair visual'} · 3 ordered construction steps</p>
+      {answer.researchUsed&&<div className="worker-research-sources"><strong>Live research used</strong>{(answer.researchSources||[]).map((source,i)=>{let href='';try{const parsed=new URL(source.url);if(parsed.protocol==='https:'||parsed.protocol==='http:')href=parsed.href}catch{}return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href} ↗</a>:null})}</div>}
+      <ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
+      {answer.stepDiagramImageUrl?<button className="worker-diagram-button" onClick={()=>setZoomImage(answer.stepDiagramImageUrl)}><img src={answer.stepDiagramImageUrl} alt="Tailor Doctor three-step sewing illustration"/><span><Expand size={13}/> Tap to zoom illustration</span></button>:<p className="worker-inline-note">Three-step visual illustration is unavailable for this response.</p>}
+    </div>}
+    {zoomImage&&<div className="modal-backdrop" role="dialog" aria-modal="true" onClick={()=>setZoomImage('')}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>Tailor Doctor visual guide</h3><button className="icon-button" onClick={()=>setZoomImage('')}><X size={18}/></button></div><div className="worker-zoom-stage"><img src={zoomImage} alt="Expanded Tailor Doctor visual guide"/></div></div></div>}
+  </aside>;
+
   const downloadSvg = () => {
     if (!svg) return;
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

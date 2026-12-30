@@ -106,9 +106,9 @@ export async function createDeconstruction({userId,garmentType,measurements,tail
   if(!Array.isArray(payload.pieces))throw new Error('The API response did not include pattern pieces. Please try again.');
   return payload;
 }
-export async function consultTailorDoctor({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates}){
+export async function consultTailorDoctor({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates,selectionRect,selectedCropImage}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers,body:JSON.stringify({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates})});
+  const response=await fetch(`${API_BASE_URL}/api/v1/consult`,{method:'POST',headers,body:JSON.stringify({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates,selectionRect,selectedCropImage})});
   return readSubscriptionApi(response,'Tailor Doctor consultation');
 }
 export async function getUserProfile(userId){

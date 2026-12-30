@@ -119,3 +119,38 @@
 .worker-region-selection{position:absolute;z-index:3;display:block;border:2px solid #1677ff;background:rgba(22,119,255,.16);pointer-events:none;box-sizing:border-box}
 .worker-region-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:1px solid #b8d6ff;border-radius:8px;background:#eff6ff;color:#17365d;font-size:11px}
 .worker-region-summary button{border:0;border-radius:6px;padding:5px 8px;background:#dbeafe;color:#17365d;font-weight:700}
+
+
+/* Stage 4 · AI-generated garment-specific Pattern Board */
+.pattern-board-workspace{display:flex;flex-direction:column;gap:16px;margin:18px 0;color:#171717}
+.pattern-board-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px;border:1px solid #e6e1d7;border-radius:15px;background:#fff}
+.pattern-board-heading h2{margin:5px 0;font:800 22px Manrope,sans-serif;color:#171717}
+.pattern-board-heading p{margin:0;color:#69645b;font-size:12px;line-height:1.6}
+.pattern-board-status{flex:0 0 auto;padding:7px 11px;border-radius:99px;background:#f3efe5;color:#765b2d;font-size:10px;font-weight:800}
+.pattern-board-visual{overflow:hidden;border:1px solid #ded9ce;border-radius:16px;background:#fff;box-shadow:0 8px 28px #211b0d0a}
+.pattern-board-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #eeeae2}
+.pattern-board-toolbar strong{font:700 12px Manrope,sans-serif}
+.pattern-board-toolbar>div{display:flex;align-items:center;gap:12px}
+.pattern-board-toolbar a{text-decoration:none}
+.pattern-board-visual>img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:#fff}
+.pattern-board-pending{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:32px;border:1px dashed #d8d0c0;border-radius:15px;background:#faf9f6;text-align:center}
+.pattern-board-pending>svg{color:#9a7841}
+.pattern-board-pending h3{margin:2px 0;font:800 17px Manrope,sans-serif}
+.pattern-board-pending p{max-width:540px;margin:0 0 8px;color:#615c52;font-size:12px;line-height:1.7}
+.pattern-board-evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pattern-board-evidence>div{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #e8e4dc;border-radius:11px;background:#fff}
+.pattern-board-evidence strong{font-size:12px;color:#222}
+.pattern-board-disclaimer{margin:0;color:#777064;font-size:10px;line-height:1.6}
+.pattern-board-piece-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pattern-board-piece-summary article{min-width:0;padding:14px;border:1px solid #e8e4dc;border-radius:11px;background:#fff}
+.pattern-board-piece-summary strong,.pattern-board-piece-summary span,.pattern-board-piece-summary small{display:block}
+.pattern-board-piece-summary strong{font:700 12px Manrope,sans-serif}
+.pattern-board-piece-summary span,.pattern-board-piece-summary small{margin-top:6px;color:#776f61;font-size:10px}
+.pattern-board-piece-summary p{margin:9px 0 0;color:#48443d;font-size:11px;line-height:1.6}
+.pattern-board-construction{padding:16px;border:1px solid #e8e4dc;border-radius:11px;background:#fff}
+.pattern-board-construction h3{margin:0 0 8px;font:700 13px Manrope,sans-serif}
+.pattern-board-construction ol{margin:0;padding-left:20px;color:#48443d;font-size:11px;line-height:1.7}
+.pattern-board-zoom{width:min(1100px,96vw);height:min(92dvh,900px);display:flex;flex-direction:column}
+.pattern-board-zoom>div:last-child{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;padding:12px;background:#fff}
+.pattern-board-zoom img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+@media(max-width:640px){.pattern-board-heading{padding:15px;flex-direction:column}.pattern-board-heading h2{font-size:19px}.pattern-board-toolbar{align-items:flex-start;flex-direction:column}.pattern-board-toolbar>div{flex-wrap:wrap}.pattern-board-evidence{grid-template-columns:1fr}.pattern-board-piece-summary{grid-template-columns:1fr}.pattern-board-zoom{width:100%;height:100dvh;max-height:100dvh;border-radius:0}}

@@ -181,6 +181,17 @@ export async function getDeconstructions(userId){
   const {data,error}=await supabase.from('deconstructions').select('id,user_id,garment_type,measurements,tailoring_rules,original_image_url,pieces,reconstruction_svg,reconstruction_image_url,cutting_table_svg,construction_guide,created_at').eq('user_id',userId).order('created_at',{ascending:false});
   if(error)throw error;return data||[];
 }
+export async function deleteDeconstruction(id,userId){
+  const {data,error}=await supabase.from('deconstructions').delete().eq('id',id).eq('user_id',userId).select('id').single();
+  if(error)throw error;
+  if(!data?.id)throw new Error('The deconstruction was not found or could not be deleted.');
+  return data;
+}
+export async function deleteAllDeconstructions(userId){
+  const {data,error}=await supabase.from('deconstructions').delete().eq('user_id',userId).select('id');
+  if(error)throw error;
+  return data||[];
+}
 export async function getDeconstruction(id,userId){
   const {data,error}=await supabase.from('deconstructions').select('*').eq('id',id).eq('user_id',userId).single();
   if(error)throw error;return data;

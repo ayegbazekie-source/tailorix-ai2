@@ -100,9 +100,9 @@ async function getSubscriptionAuthHeaders(){
   return {'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`};
 }
 const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
-export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,onJobUpdate}){
+export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,zoomImages,onJobUpdate}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode})});
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,zoomImages})});
   const job=await readSubscriptionApi(response,'Deconstruction');
   if(!job.jobId)throw new Error('The deconstruction service did not return a job ID. Please try again.');
   const startedAt=Date.now();
@@ -152,6 +152,23 @@ export async function uploadGarmentPhoto(file,userId){
   if(!data?.publicUrl)throw new Error('Photo uploaded, but its public URL could not be created.');
   return data.publicUrl;
 }
+export async function getDeconstructionAdditionalViews(deconstructionId){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views`,{method:'GET',headers});
+  const payload=await readSubscriptionApi(response,'Additional garment views');
+  return Array.isArray(payload.views)?payload.views:[];
+}
+export async function saveDeconstructionAdditionalView({deconstructionId,viewLabel,imageUrl}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views`,{method:'POST',headers,body:JSON.stringify({viewLabel,imageUrl})});
+  const payload=await readSubscriptionApi(response,'Save additional garment view');
+  return payload.view;
+}
+export async function deleteDeconstructionAdditionalView({deconstructionId,viewLabel}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views/${encodeURIComponent(viewLabel)}`,{method:'DELETE',headers});
+  return readSubscriptionApi(response,'Remove additional garment view');
+}
 export async function saveDeconstruction(record){
   const {data,error}=await supabase.from('deconstructions').insert(record).select('*').single();
   if(error)throw error;return data;
@@ -163,6 +180,63 @@ export async function updateDeconstruction(id,userId,changes){
 export async function getDeconstructions(userId){
   const {data,error}=await supabase.from('deconstructions').select('id,user_id,garment_type,measurements,tailoring_rules,original_image_url,pieces,reconstruction_svg,reconstruction_image_url,cutting_table_svg,construction_guide,created_at').eq('user_id',userId).order('created_at',{ascending:false});
   if(error)throw error;return data||[];
+}
+function ownedGarmentStoragePath(publicUrl,userId){
+  if(typeof publicUrl!=='string'||!publicUrl)return null;
+  try{
+    const url=new URL(publicUrl);
+    const project=new URL(supabaseUrl);
+    const prefix='/storage/v1/object/public/garment-uploads/';
+    if(url.protocol!=='https:'||url.origin!==project.origin||!url.pathname.startsWith(prefix))return null;
+    const path=decodeURIComponent(url.pathname.slice(prefix.length));
+    const segments=path.split('/');
+    if(!path.startsWith(userId+'/')||segments.some(part=>!part||part==='.'||part==='..'||part.includes('\\')))return null;
+    return path;
+  }catch{return null;}
+}
+async function deleteOwnedGarmentFiles(urls,userId){
+  const paths=[...new Set(urls.map(url=>ownedGarmentStoragePath(url,userId)).filter(Boolean))];
+  if(!paths.length)return;
+  const {error}=await supabase.storage.from('garment-uploads').remove(paths);
+  if(error)throw error;
+}
+async function collectDeconstructionImageUrls(ids){
+  if(!ids.length)return [];
+  const {data,error}=await supabase.from('deconstructions').select('id,original_image_url').in('id',ids);
+  if(error)throw error;
+  const urls=(data||[]).map(row=>row.original_image_url).filter(Boolean);
+  for(const id of ids){
+    try{
+      const views=await getDeconstructionAdditionalViews(id);
+      urls.push(...views.map(view=>view.image_url).filter(Boolean));
+    }catch(error){
+      // Do not delete the parent record if its child image references could not be collected.
+      throw new Error('Could not safely collect supporting images before deletion: '+(error.message||'request failed'));
+    }
+  }
+  return urls;
+}
+export async function deleteDeconstruction(id,userId){
+  const urls=await collectDeconstructionImageUrls([id]);
+  const {data,error}=await supabase.from('deconstructions').delete().eq('id',id).eq('user_id',userId).select('id').single();
+  if(error)throw error;
+  if(!data?.id)throw new Error('The deconstruction was not found or could not be deleted.');
+  await deleteOwnedGarmentFiles(urls,userId);
+  return data;
+}
+export async function deleteAllDeconstructions(userId){
+  const {data:records,error:readError}=await supabase.from('deconstructions').select('id,original_image_url').eq('user_id',userId);
+  if(readError)throw readError;
+  const ids=(records||[]).map(row=>row.id);
+  const urls=(records||[]).map(row=>row.original_image_url).filter(Boolean);
+  for(const id of ids){
+    const views=await getDeconstructionAdditionalViews(id);
+    urls.push(...views.map(view=>view.image_url).filter(Boolean));
+  }
+  const {data,error}=await supabase.from('deconstructions').delete().eq('user_id',userId).select('id');
+  if(error)throw error;
+  await deleteOwnedGarmentFiles(urls,userId);
+  return data||[];
 }
 export async function getDeconstruction(id,userId){
   const {data,error}=await supabase.from('deconstructions').select('*').eq('id',id).eq('user_id',userId).single();

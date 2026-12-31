@@ -185,7 +185,7 @@ function ownedGarmentStoragePath(publicUrl,userId){
   if(typeof publicUrl!=='string'||!publicUrl)return null;
   try{
     const url=new URL(publicUrl);
-    const project=new URL(import.meta.env.VITE_SUPABASE_URL);
+    const project=new URL(supabaseUrl);
     const prefix='/storage/v1/object/public/garment-uploads/';
     if(url.origin!==project.origin||!url.pathname.startsWith(prefix))return null;
     const path=decodeURIComponent(url.pathname.slice(prefix.length));

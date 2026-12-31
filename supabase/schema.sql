@@ -48,3 +48,11 @@ create policy "Tailors can upload into their own garment folder"
     bucket_id = 'garment-uploads'
     and (storage.foldername(name))[1] = auth.uid()::text
   );
+
+drop policy if exists "Tailors can delete files from their own garment folder" on storage.objects;
+create policy "Tailors can delete files from their own garment folder"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id = 'garment-uploads'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );

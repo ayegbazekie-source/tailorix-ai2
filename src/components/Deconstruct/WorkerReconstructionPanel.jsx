@@ -26,6 +26,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
   const [selectionBusy, setSelectionBusy] = useState(false);
   const selectionStart = useRef(null);
   const [doctorActive, setDoctorActive] = useState(false);
+  const [doctorOpen, setDoctorOpen] = useState(false);
   const [focusPiece, setFocusPiece] = useState('');
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
@@ -170,32 +171,24 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
         {selectionRect && <div className="worker-region-summary">Selected region · X {selectionRect.x.toFixed(3)} · Y {selectionRect.y.toFixed(3)} · W {selectionRect.width.toFixed(3)} · H {selectionRect.height.toFixed(3)} <button type="button" onClick={()=>{setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}>Clear</button></div>}
         {selectionBusy && <p className="worker-inline-note" role="status">Preparing your selected region…</p>}{busy && <p className="worker-inline-note" role="status">Please wait — Tailor Doctor is examining this garment detail. This may take a little while.</p>}
       </div>
-      <aside className="worker-doctor-card">
-        <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setSelectionMode(false);setDraftRect(null);setTap(null);setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}><Target size={15}/>{doctorActive?"Inspection active · tap to pause":"Enable garment inspection"}</button>
-        {doctorActive && <div className="worker-selection-tools"><button type="button" className={!selectionMode?'active':''} onClick={()=>setSelectionMode(false)}>Tap a point</button><button type="button" className={selectionMode?'active':''} onClick={()=>{setSelectionMode(true);setTap(null)}}>Draw a region</button></div>}
-        <label>Focus pattern piece</label><select value={focusPiece} onChange={e=>setFocusPiece(e.target.value)}><option value="">Auto-detect from tap</option>{pieces.map((piece,i)=><option key={piece.id||i} value={piece.name}>{piece.name}</option>)}</select>
-        <div className="worker-presets">{['How do I join this seam?','How is this collar/facing attached?','Show dart/pleat folding order'].map(item=><button type="button" key={item} onClick={()=>{setQuestion(item);ask(item)}}>{item}</button>)}</div>
-        <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>
-        <button className="primary-button" disabled={busy||!question.trim()} onClick={()=>ask()}><Send size={14}/>{busy?'Consulting…':'Ask Tailor Doctor'}</button>
-        {error && <p className="worker-inline-note">{error}</p>}
-        {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier === 'pro_max' ? 'Pro Max · 3D ghost-mannequin repair visual' : '2D technical line-art repair visual'} · 3 ordered construction steps</p>
-          {answer.researchUsed && <div className="worker-research-sources"><strong>Live research used</strong>{(answer.researchSources||[]).map((source,i)=>{let href='';try{const parsed=new URL(source.url);if(parsed.protocol==='https:'||parsed.protocol==='http:')href=parsed.href;}catch{}return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href} ↗</a>:null;})}</div>}
-          {answer.researchNotice && <p className="worker-inline-note">{answer.researchNotice}</p>}
-          <ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
-          {answer.stepDiagramImageUrl ? <button className="worker-diagram-button" onClick={()=>setZoomImage(answer.stepDiagramImageUrl)}><img src={answer.stepDiagramImageUrl} alt="Tailor Doctor three-step sewing illustration"/><span><Expand size={13}/> Tap to zoom illustration</span></button> : <p className="worker-inline-note">Three-step visual illustration will appear when OpenAI image generation is active.</p>}
-        </div>}
-      </aside>
-    </div>
-    <div className="worker-stage-heading"><span>STAGE 1</span><div><h2>Micro-zoom seam inspection</h2><p>Groq global and close-up structural observations returned by the Worker.</p></div></div>
-    {inspections.length ? <div className="worker-inspection-grid">{inspections.map((item,i)=><article key={i}><b>{item.zone || 'Inspection zone'}</b><span>{item.seamType || 'Seam detail'}</span><p>{item.closeUpObservation}</p><small>{item.constructionNotes}</small></article>)}</div> : <p className="worker-empty-note">No zoomInspections were returned for this deconstruction.</p>}
-    <div className="worker-stage-heading"><span>STAGE 3</span><div><h2>Pattern drafting &amp; reverse-assembly seam audit</h2><p>Deterministic cutting-table output and Worker assembly checks.</p></div></div>
-    <div className="worker-stage-three">
-      <section className="worker-visual-card"><div className="worker-card-head"><strong>Digital Cutting Table</strong><div><button className="text-button" onClick={()=>setSvgZoom(true)} disabled={!svg}><Expand size={13}/> Tap to zoom</button><button className="text-button" onClick={downloadSvg} disabled={!svg}><Download size={13}/> Download SVG</button></div></div>
-        <div className="worker-svg-stage">{svg ? <div dangerouslySetInnerHTML={{__html:svg}}/> : <span>Cutting-table SVG has not been returned.</span>}</div>
-      </section>
-      <section className="worker-audit-card"><div className="worker-card-head"><strong>Reverse-Assembly Seam Audit</strong><span className={audit?.verified ? 'worker-audit-pass' : 'worker-audit-review'}>{audit?.verified ? 'VERIFIED' : 'REVIEW'}</span></div>
-        {audit ? <><strong className="worker-match-score">Match score: {audit.matchScore ?? 'Not supplied'}</strong><h4>Seam checks</h4><ul>{(audit.seamChecks||[]).map((check,i)=><li key={i}>{check}</li>)}</ul><h4>Assembly order</h4><ol>{(audit.assemblyOrder||[]).map((step,i)=><li key={i}>{step}</li>)}</ol></> : <p>Seam audit details were not included in this API response. No 1:1 verification is claimed.</p>}
-      </section>
+      <button type="button" className="worker-doctor-launch" onClick={()=>setDoctorOpen(true)}><MessageCircle size={17}/> Open Tailor Doctor <span>Ask about this reconstruction</span></button>
+      {doctorOpen && <div className="modal-backdrop worker-doctor-overlay" role="dialog" aria-modal="true" aria-label="Tailor Doctor" onClick={()=>setDoctorOpen(false)}><div className="modal-content worker-doctor-modal" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><div><span className="eyebrow">CONTEXTUAL GARMENT CONSULTATION</span><h3>Tailor Doctor</h3></div><button type="button" className="icon-button" onClick={()=>setDoctorOpen(false)} aria-label="Close Tailor Doctor"><X size={18}/></button></div>
+        <aside className="worker-doctor-card">
+          <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setSelectionMode(false);setDraftRect(null);setTap(null);setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}><Target size={15}/>{doctorActive?"Inspection active · tap to pause":"Enable garment inspection"}</button>
+          {doctorActive && <div className="worker-selection-tools"><button type="button" className={!selectionMode?'active':''} onClick={()=>setSelectionMode(false)}>Tap a point</button><button type="button" className={selectionMode?'active':''} onClick={()=>{setSelectionMode(true);setTap(null)}}>Draw a region</button></div>}
+          <label>Focus pattern piece</label><select value={focusPiece} onChange={e=>setFocusPiece(e.target.value)}><option value="">Auto-detect from tap</option>{pieces.map((piece,i)=><option key={piece.id||i} value={piece.name}>{piece.name}</option>)}</select>
+          <div className="worker-presets">{['How do I join this seam?','How is this collar/facing attached?','Show dart/pleat folding order'].map(item=><button type="button" key={item} onClick={()=>{setQuestion(item);ask(item)}}>{item}</button>)}</div>
+          <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>
+          <button className="primary-button" disabled={busy||!question.trim()} onClick={()=>ask()}><Send size={14}/>{busy?'Consulting…':'Ask Tailor Doctor'}</button>
+          {error && <p className="worker-inline-note">{error}</p>}
+          {answer && <div className="worker-answer"><h3>{answer.answerSummary}</h3><p className="worker-answer-tier">{answer.planTier === 'pro_max' ? 'Pro Max · 3D ghost-mannequin repair visual' : '2D technical line-art repair visual'} · 3 ordered construction steps</p>
+            {answer.researchUsed && <div className="worker-research-sources"><strong>Live research used</strong>{(answer.researchSources||[]).map((source,i)=>{let href='';try{const parsed=new URL(source.url);if(parsed.protocol==='https:'||parsed.protocol==='http:')href=parsed.href;}catch{}return href?<a key={href+i} href={href} target="_blank" rel="noopener noreferrer">{source.title||href} ↗</a>:null;})}</div>}
+            {answer.researchNotice && <p className="worker-inline-note">{answer.researchNotice}</p>}
+            <ol>{(answer.steps||[]).slice(0,3).map((step,i)=><li key={step.stepNumber||i}><b>Step {i+1}: {step.title}</b><p>{step.instruction}</p></li>)}</ol>
+            {answer.stepDiagramImageUrl ? <button className="worker-diagram-button" onClick={()=>setZoomImage(answer.stepDiagramImageUrl)}><img src={answer.stepDiagramImageUrl} alt="Tailor Doctor three-step sewing illustration"/><span><Expand size={13}/> Tap to zoom illustration</span></button> : <p className="worker-inline-note">Three-step visual illustration will appear when OpenAI image generation is active.</p>}
+          </div>}
+        </aside>
+      </div></div>}
     </div>
     {zoomImage && <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={()=>setZoomImage('')}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>Expanded image view</h3><button className="icon-button" onClick={()=>setZoomImage('')}><X size={18}/></button></div><div className="worker-zoom-stage"><img src={zoomImage} alt="Zoomed three-step sewing illustration"/></div></div></div>}
     {svgZoom && <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={()=>setSvgZoom(false)}><div className="modal-content" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><h3>Digital Cutting Table</h3><button className="icon-button" onClick={()=>setSvgZoom(false)}><X size={18}/></button></div><div className="worker-zoom-stage" dangerouslySetInnerHTML={{__html:svg}}/></div></div>}

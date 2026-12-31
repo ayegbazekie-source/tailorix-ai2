@@ -19,7 +19,7 @@ create index if not exists deconstructions_user_created_idx
   on public.deconstructions (user_id, created_at desc);
 
 alter table public.deconstructions enable row level security;
-grant select, insert on public.deconstructions to authenticated;
+grant select, insert, delete on public.deconstructions to authenticated;
 
 drop policy if exists "Tailors can read their own deconstructions" on public.deconstructions;
 create policy "Tailors can read their own deconstructions"
@@ -30,6 +30,11 @@ drop policy if exists "Tailors can create their own deconstructions" on public.d
 create policy "Tailors can create their own deconstructions"
   on public.deconstructions for insert to authenticated
   with check (auth.uid() = user_id);
+
+drop policy if exists "Tailors can delete their own deconstructions" on public.deconstructions;
+create policy "Tailors can delete their own deconstructions"
+  on public.deconstructions for delete to authenticated
+  using (auth.uid() = user_id);
 
 -- Public URLs allow the API and result board to load garment references.
 insert into storage.buckets (id, name, public)

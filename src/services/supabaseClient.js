@@ -99,12 +99,40 @@ async function getSubscriptionAuthHeaders(){
   if(!accessToken)throw new Error('Please sign in again before using subscription features.');
   return {'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`};
 }
-export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode}){
+const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,onJobUpdate}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode})});
-  const payload=await readSubscriptionApi(response,'Deconstruction');
-  if(!Array.isArray(payload.pieces))throw new Error('The API response did not include pattern pieces. Please try again.');
-  return payload;
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode})});
+  const job=await readSubscriptionApi(response,'Deconstruction');
+  if(!job.jobId)throw new Error('The deconstruction service did not return a job ID. Please try again.');
+  const startedAt=Date.now();
+  let consecutiveNetworkErrors=0;
+  while(Date.now()-startedAt<15*60*1000){
+    await wait(2500);
+    try{
+      const statusResponse=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs/${encodeURIComponent(job.jobId)}`,{method:'GET',headers});
+      const status=await readSubscriptionApi(statusResponse,'Deconstruction status');
+      consecutiveNetworkErrors=0;
+      if(typeof onJobUpdate==='function')onJobUpdate(status);
+      if(status.status==='completed'){
+        const result=status.result;
+        if(!result||!Array.isArray(result.pieces))throw new Error('The completed deconstruction did not include pattern pieces. Please try again.');
+        return result;
+      }
+      if(status.status==='failed'){
+        const error=new Error(status.error_message||status.message||'Deconstruction could not be completed. Please try again.');
+        error.code=status.error_code||'deconstruction_failed';
+        error.payload=status;
+        throw error;
+      }
+      if(status.status!=='queued'&&status.status!=='processing')throw new Error('The deconstruction job returned an unknown status.');
+    }catch(error){
+      if(error?.code||error?.status)throw error;
+      consecutiveNetworkErrors++;
+      if(consecutiveNetworkErrors>=5)throw new Error('Connection to Tailorix was interrupted while checking your deconstruction. Your job may still be processing; please check your Studio before submitting again.');
+    }
+  }
+  throw new Error('Your deconstruction is still processing. Check your Studio before submitting another request.');
 }
 export async function consultTailorDoctor({userId,image,renderedReconstructionImage,renderMode,pieces,question,focusPiece,tapCoordinates,selectionRect,selectedCropImage}){
   const headers=await getSubscriptionAuthHeaders();

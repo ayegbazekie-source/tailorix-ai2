@@ -73,7 +73,21 @@ export function NewDeconstructionPage(){
       saveDeconstruction({user_id:user.id,garment_type:record.garment_type,measurements:numeric,tailoring_rules:rules.trim()||DEFAULT_RULES,original_image_url:imageUrl,pieces:record.pieces,reconstruction_svg:record.reconstruction_svg,reconstruction_image_url:record.reconstruction_image_url,cutting_table_svg:record.cutting_table_svg,construction_guide:record.construction_guide}).then(saved=>navigate('/deconstructions/'+saved.id,{replace:true,state:{deconstruction:{...record,id:saved.id,created_at:saved.created_at}}})).catch(saveError=>navigate('/deconstructions/result',{replace:true,state:{deconstruction:record,saveError:saveError?.message}}));
     }catch(e){if(e.status===402||e.status===403||e.code==='quota_exhausted'||e.code==='upgrade_required'){updateCredits(e.payload?.remainingCredits,e.payload?.planTier);window.dispatchEvent(new Event('tailorix:upgrade'));}setError(e.message||'Deconstruction failed.');setBusy(false)}finally{submitLock.current=false}
   };
-  if(busy)return <div className="panel loading-panel"><span className="spinner" style={{width:42,height:42,borderWidth:4}}/><h2>{stage}</h2><p>Please wait while Tailorix studies your garment and prepares the reconstruction and pattern results. Processing time varies with image complexity and service availability.</p><span className="eyebrow" role="status">Elapsed time: {Math.floor(elapsedSeconds/60)}:{String(elapsedSeconds%60).padStart(2,'0')} · Please keep this page open</span></div>;
+  if(busy)return <section className="deconstruction-loading" role="status" aria-live="polite">
+    <div className="deconstruction-loading-card">
+      {preview&&<img className="deconstruction-loading-preview" src={preview} alt="Your uploaded garment"/>}
+      <div className="deconstruction-loading-indicator"><span className="spinner" style={{width:34,height:34,borderWidth:3}}/><span className="eyebrow">TAILORIX INTELLIGENCE</span></div>
+      <h2>Working on your garment…</h2>
+      <p className="deconstruction-loading-stage">{stage}</p>
+      <div className="deconstruction-loading-timeline" aria-label="Deconstruction workflow">
+        <div className="active"><span>01</span><b>Garment analysis</b><small>Understanding the uploaded reference</small></div>
+        <div><span>02</span><b>Reconstruction</b><small>Preparing the garment visual</small></div>
+        <div><span>03</span><b>Pattern drafting</b><small>Organizing returned pattern information</small></div>
+      </div>
+      <div className="deconstruction-loading-footer"><span>Elapsed time: {Math.floor(elapsedSeconds/60)}:{String(elapsedSeconds%60).padStart(2,'0')}</span><span>Please keep this page open</span></div>
+      {elapsedSeconds>=45&&<p className="deconstruction-loading-reassurance">Complex garments can take longer to process. Tailorix is still waiting for the current request to finish; please avoid submitting it again.</p>}
+    </div>
+  </section>;
   const inventory=analysis?.visionPieces||[];
   const garmentName=analysis?.visionGarment||'Garment not yet identified';
   const notes=analysis?.visionConstruction||[];

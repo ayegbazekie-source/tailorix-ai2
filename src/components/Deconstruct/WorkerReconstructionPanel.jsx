@@ -107,6 +107,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
   const ask = async (preset = question) => {
     const prompt = preset.trim();
     if (!prompt || !record?.original_image_url) return;
+    setDoctorActive(false); setSelectionMode(false); setDraftRect(null);
     setBusy(true); setError(''); setAnswer(null);
     try {
       const result = await consultTailorDoctor({
@@ -122,15 +123,14 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       setError(err.message || 'Tailor Doctor could not respond.');
     } finally { setBusy(false); }
   };
-  // Debounce completed region selections before starting the visual consultation.
+  // Region selection prepares a suggested question only. The user must explicitly press Send.
   React.useEffect(() => {
-    if (!doctorActive || !selectionRect || !selectedCropImage || selectionBusy || busy || pending) return;
+    if (!doctorActive || !selectionRect || !selectedCropImage || selectionBusy || pending) return;
     const prompt = focusPiece
       ? `Examine the selected region of the ${focusPiece}. Explain the visible construction, relevant seams and how this area should be assembled. Separate visible evidence from anything that cannot be confirmed.`
       : "Examine the selected garment region. Identify the visible pattern piece or construction area, explain its seams and attachment method, and give practical tailoring guidance. Separate visible evidence from anything that cannot be confirmed.";
-    const timer = window.setTimeout(() => { setQuestion(prompt); ask(prompt); }, 700);
-    return () => window.clearTimeout(timer);
-  }, [doctorActive, selectionRect, selectedCropImage, selectionBusy, busy, pending, focusPiece]);
+    setQuestion(prompt);
+  }, [doctorActive, selectionRect, selectedCropImage, selectionBusy, pending, focusPiece]);
   if (doctorOnly) return <aside className="worker-doctor-card pattern-doctor-only">
     <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor · Pattern refinement</strong><span className="worker-credit-cost">1 credit / visual guide</span></div>
     <p className="muted">Discuss a drafted piece, seam, fit concern or construction question using this deconstruction’s existing garment and pattern context.</p>
@@ -160,7 +160,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       <div className="worker-visual-card">
         <div className="worker-card-head"><strong>{renderMode === 'ghost_3d' ? '3D Ghost Mannequin Studio' : '2D Clean Line-Art Reconstruction'}</strong><span className="worker-tier-badge">{renderMode === 'ghost_3d' ? 'PRO MAX · 3D' : '2D RECONSTRUCTION'}</span></div>
         {pending ? <div className="worker-render-placeholder"><Target size={28}/><strong>Visual rendering is preparing</strong><p>Visual rendering will appear once OpenAI billing is active — pattern pieces and seam audit below are live.</p></div> :
-          <div className={`worker-image-stage${doctorActive ? " doctor-inspection-active" : ""}${selectionMode ? " worker-region-mode" : ""}`} onClick={handleTap} onPointerDown={beginRegionSelection} onPointerMove={moveRegionSelection} onPointerUp={finishRegionSelection} onPointerCancel={()=>{selectionStart.current=null;setDraftRect(null)}} role="button" tabIndex={0} aria-label="Tap a point or draw a rectangle around a garment detail" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
+          <div className={`worker-image-stage${doctorActive ? " doctor-inspection-active" : ""}${selectionMode ? " worker-region-mode" : ""}`} onClick={handleTap} onPointerDown={beginRegionSelection} onPointerMove={moveRegionSelection} onPointerUp={finishRegionSelection} onPointerCancel={()=>{selectionStart.current=null;setDraftRect(null)}} role="button" tabIndex={0} aria-label="Draw a region around a garment detail" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleTap(e); }}>
             <img src={image} alt={renderMode === 'ghost_3d' ? '3D Ghost Mannequin reconstruction' : '2D clean line-art reconstruction'}/><button type="button" className="worker-image-expand" onClick={e=>{e.stopPropagation();setZoomImage(image)}} aria-label="Expand reconstruction image"><Expand size={16}/></button>
             {tap && <span className="worker-tap-pin" style={{left:(tap.x*100)+'%',top:(tap.y*100)+'%'}}><Target size={22}/></span>}
             {(selectionRect || draftRect) && <span className="worker-region-selection" style={{left:((selectionRect||draftRect).x*100)+'%',top:((selectionRect||draftRect).y*100)+'%',width:((selectionRect||draftRect).width*100)+'%',height:((selectionRect||draftRect).height*100)+'%'}}/>}
@@ -174,8 +174,8 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
       <button type="button" className="worker-doctor-launch" onClick={()=>setDoctorOpen(true)}><MessageCircle size={17}/> Open Tailor Doctor <span>Ask about this reconstruction</span></button>
       {doctorOpen && <div className="modal-backdrop worker-doctor-overlay" role="dialog" aria-modal="true" aria-label="Tailor Doctor" onClick={()=>setDoctorOpen(false)}><div className="modal-content worker-doctor-modal" onClick={e=>e.stopPropagation()}><div className="blueprint-head"><div><span className="eyebrow">CONTEXTUAL GARMENT CONSULTATION</span><h3>Tailor Doctor</h3></div><button type="button" className="icon-button" onClick={()=>setDoctorOpen(false)} aria-label="Close Tailor Doctor"><X size={18}/></button></div>
         <aside className="worker-doctor-card">
-          <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setSelectionMode(false);setDraftRect(null);setTap(null);setSelectionRect(null);setSelectedCropImage('');setAnswer(null)}}><Target size={15}/>{doctorActive?"Inspection active · tap to pause":"Enable garment inspection"}</button>
-          {doctorActive && <div className="worker-selection-tools"><button type="button" className={!selectionMode?'active':''} onClick={()=>setSelectionMode(false)}>Tap a point</button><button type="button" className={selectionMode?'active':''} onClick={()=>{setSelectionMode(true);setTap(null)}}>Draw a region</button></div>}
+          <div className="worker-card-head"><strong><MessageCircle size={16}/> Tailor Doctor</strong><span className="worker-credit-cost">1 credit / visual guide</span></div><button type="button" className={`doctor-inspection-toggle${doctorActive ? " active" : ""}`} onClick={()=>{setDoctorActive(v=>!v);setSelectionMode(true);setDraftRect(null);setTap(null);setSelectionRect(null);setSelectedCropImage('');setQuestion('');setAnswer(null)}}><Target size={15}/>{doctorActive?"Inspection active · draw a region":"Enable garment inspection"}</button>
+          {doctorActive && image && <div className="worker-doctor-image-picker"><p>Draw around the garment detail you want Tailor Doctor to examine.</p><div className="worker-image-stage worker-region-mode" onPointerDown={beginRegionSelection} onPointerMove={moveRegionSelection} onPointerUp={finishRegionSelection} onPointerCancel={()=>{selectionStart.current=null;setDraftRect(null)}}><img src={image} alt="Reconstructed garment for Tailor Doctor region selection"/>{(selectionRect || draftRect) && <span className="worker-region-selection" style={{left:((selectionRect||draftRect).x*100)+'%',top:((selectionRect||draftRect).y*100)+'%',width:((selectionRect||draftRect).width*100)+'%',height:((selectionRect||draftRect).height*100)+'%'}}/>}</div>{selectionBusy&&<p className="worker-inline-note">Preparing selected region…</p>}</div>}
           <label>Focus pattern piece</label><select value={focusPiece} onChange={e=>setFocusPiece(e.target.value)}><option value="">Auto-detect from tap</option>{pieces.map((piece,i)=><option key={piece.id||i} value={piece.name}>{piece.name}</option>)}</select>
           <div className="worker-presets">{['How do I join this seam?','How is this collar/facing attached?','Show dart/pleat folding order'].map(item=><button type="button" key={item} onClick={()=>{setQuestion(item);ask(item)}}>{item}</button>)}</div>
           <textarea rows="3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about the selected seam, joint, collar or panel…"/>

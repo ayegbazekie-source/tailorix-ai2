@@ -100,9 +100,9 @@ async function getSubscriptionAuthHeaders(){
   return {'Content-Type':'application/json','Authorization':`Bearer ${accessToken}`};
 }
 const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
-export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,onJobUpdate}){
+export async function createDeconstruction({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,zoomImages,onJobUpdate}){
   const headers=await getSubscriptionAuthHeaders();
-  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode})});
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs`,{method:'POST',headers,body:JSON.stringify({userId,garmentType,measurements,tailoringRules,image,tailorFeedback,previousAnalysis,renderMode,zoomImages})});
   const job=await readSubscriptionApi(response,'Deconstruction');
   if(!job.jobId)throw new Error('The deconstruction service did not return a job ID. Please try again.');
   const startedAt=Date.now();
@@ -151,6 +151,23 @@ export async function uploadGarmentPhoto(file,userId){
   const {data}=supabase.storage.from('garment-uploads').getPublicUrl(path);
   if(!data?.publicUrl)throw new Error('Photo uploaded, but its public URL could not be created.');
   return data.publicUrl;
+}
+export async function getDeconstructionAdditionalViews(deconstructionId){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views`,{method:'GET',headers});
+  const payload=await readSubscriptionApi(response,'Additional garment views');
+  return Array.isArray(payload.views)?payload.views:[];
+}
+export async function saveDeconstructionAdditionalView({deconstructionId,viewLabel,imageUrl}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views`,{method:'POST',headers,body:JSON.stringify({viewLabel,imageUrl})});
+  const payload=await readSubscriptionApi(response,'Save additional garment view');
+  return payload.view;
+}
+export async function deleteDeconstructionAdditionalView({deconstructionId,viewLabel}){
+  const headers=await getSubscriptionAuthHeaders();
+  const response=await fetch(`${API_BASE_URL}/api/v1/deconstruct/${encodeURIComponent(deconstructionId)}/views/${encodeURIComponent(viewLabel)}`,{method:'DELETE',headers});
+  return readSubscriptionApi(response,'Remove additional garment view');
 }
 export async function saveDeconstruction(record){
   const {data,error}=await supabase.from('deconstructions').insert(record).select('*').single();

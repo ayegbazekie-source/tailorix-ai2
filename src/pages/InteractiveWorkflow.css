@@ -191,3 +191,17 @@
 .deconstruction-loading-footer{display:flex;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid #eee9df;color:#81796c;font-size:10px}
 .deconstruction-loading-reassurance{margin:16px 0 0;padding:12px;border-radius:10px;background:#f7f4ec;color:#71634b;font-size:11px;line-height:1.55}
 @media(max-width:520px){.deconstruction-loading{padding:12px 0}.deconstruction-loading-card{padding:20px 15px;border-radius:16px}.deconstruction-loading-timeline{grid-template-columns:1fr;gap:7px}.deconstruction-loading-timeline>div{display:grid;grid-template-columns:30px 1fr;column-gap:7px;padding:9px}.deconstruction-loading-timeline span{grid-row:span 2;margin:0}.deconstruction-loading-timeline small{margin-top:2px}.deconstruction-loading-footer{flex-direction:column;align-items:center;gap:5px}}
+
+
+/* Tailor Doctor: focused overlay and consistently legible controls */
+.worker-doctor-overlay{background:rgba(12,16,24,.68)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.worker-doctor-modal{color:#171717}
+.worker-doctor-modal p,.worker-doctor-modal label,.worker-doctor-modal small{color:#343434}
+.worker-doctor-modal .worker-inline-note{color:#55451f}
+.worker-doctor-modal button:disabled{opacity:.72}
+.worker-doctor-image-picker{margin:12px 0;padding:11px;border:1px solid #ded8ca;border-radius:12px;background:#f8f6f1}
+.worker-doctor-image-picker>p{margin:0 0 8px;color:#39352e;font-size:11px;line-height:1.5}
+.worker-doctor-image-picker .worker-image-stage{min-height:190px;max-height:42vh;border-radius:9px;background:#eee}
+.worker-doctor-image-picker .worker-image-stage img{max-height:42vh;object-fit:contain}
+.worker-doctor-modal .worker-selection-tools button{color:#171717}
+.worker-doctor-modal .worker-selection-tools button.active{color:#fff}

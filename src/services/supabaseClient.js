@@ -187,9 +187,11 @@ function ownedGarmentStoragePath(publicUrl,userId){
     const url=new URL(publicUrl);
     const project=new URL(supabaseUrl);
     const prefix='/storage/v1/object/public/garment-uploads/';
-    if(url.origin!==project.origin||!url.pathname.startsWith(prefix))return null;
+    if(url.protocol!=='https:'||url.origin!==project.origin||!url.pathname.startsWith(prefix))return null;
     const path=decodeURIComponent(url.pathname.slice(prefix.length));
-    return path.startsWith(userId+'/')&&!path.includes('\\\\')?path:null;
+    const segments=path.split('/');
+    if(!path.startsWith(userId+'/')||segments.some(part=>!part||part==='.'||part==='..'||part.includes('\\')))return null;
+    return path;
   }catch{return null;}
 }
 async function deleteOwnedGarmentFiles(urls,userId){

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Camera, Check, Download, Expand, FileImage, Plus, Scissors, Sparkles, UploadCloud, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check, Download, Expand, FileImage, Plus, Scissors, Sparkles, Trash2, UploadCloud, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createDeconstruction, getDeconstruction, getDeconstructions, isSupabaseConfigured, saveDeconstruction, supabase, uploadGarmentPhoto } from '../services/supabaseClient';
 
@@ -145,10 +145,27 @@ export function DeconstructionBoardPage(){
 export function HistoryPage(){
   const {user}=useAuth(); const navigate=useNavigate();
   const [items,setItems]=useState([]); const [busy,setBusy]=useState(true); const [error,setError]=useState('');
+  const [deletingIds,setDeletingIds]=useState([]);
+  const [deleteAllBusy,setDeleteAllBusy]=useState(false);
   useEffect(()=>{let live=true;getDeconstructions(user.id).then(data=>{if(live)setItems(data)}).catch(e=>{if(live)setError(e.message||'Unable to load history.')}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[user.id]);
+  const deleteOne=async(item)=>{
+    const label=item.garment_type||'this garment study';
+    if(!window.confirm('Permanently delete "'+label+'" from your history? This cannot be undone.'))return;
+    setError('');setDeletingIds(ids=>[...ids,item.id]);
+    try{await deleteDeconstruction(item.id,user.id);setItems(current=>current.filter(entry=>entry.id!==item.id));}
+    catch(e){setError(e.message||'Unable to delete this deconstruction.');}
+    finally{setDeletingIds(ids=>ids.filter(id=>id!==item.id));}
+  };
+  const deleteAll=async()=>{
+    if(!items.length||!window.confirm('Permanently delete all '+items.length+' saved deconstructions? This cannot be undone.'))return;
+    setError('');setDeleteAllBusy(true);
+    try{await deleteAllDeconstructions(user.id);setItems([]);}
+    catch(e){setError(e.message||'Unable to delete your history.');}
+    finally{setDeleteAllBusy(false);}
+  };
   return <div>
-    <div className="page-heading"><div><span className="eyebrow">Your saved work</span><h1>Deconstruction history</h1><p>Open a saved garment to review its reconstruction and pattern pieces.</p></div><button className="primary-button" onClick={()=>navigate('/new')}><Plus size={16}/> New deconstruction</button></div>
-    {error&&<div className="error-banner">{error}</div>}
-    {busy?<div className="panel loading-panel"><span className="spinner"/></div>:items.length===0?<div className="empty-state"><FileImage size={28} style={{margin:'0 auto',color:'#9b7839'}}/><h3>No saved deconstructions yet</h3><p>Your completed garment studies will appear here.</p><button className="primary-button" onClick={()=>navigate('/new')}>Start a deconstruction <ArrowRight size={15}/></button></div>:<div className="history-grid">{items.map(item=><article className="history-card" key={item.id} onClick={()=>navigate('/deconstructions/'+item.id)}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type||'Saved garment'}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type||'Garment study'}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></article>)}</div>}
+    <div className="page-heading"><div><span className="eyebrow">Your saved work</span><h1>Deconstruction history</h1><p>Open a saved garment to review its reconstruction and pattern pieces.</p></div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{items.length>0&&<button className="secondary-button" type="button" disabled={deleteAllBusy||deletingIds.length>0} onClick={deleteAll}><Trash2 size={15}/>{deleteAllBusy?'Deleting history…':'Delete all history'}</button>}<button className="primary-button" onClick={()=>navigate('/new')}><Plus size={16}/> New deconstruction</button></div></div>
+    {error&&<div className="error-banner" role="alert">{error}</div>}
+    {busy?<div className="panel loading-panel"><span className="spinner"/></div>:items.length===0?<div className="empty-state"><FileImage size={28} style={{margin:'0 auto',color:'#9b7839'}}/><h3>No saved deconstructions yet</h3><p>Your completed garment studies will appear here.</p><button className="primary-button" onClick={()=>navigate('/new')}>Start a deconstruction <ArrowRight size={15}/></button></div>:<div className="history-grid">{items.map(item=><article className="history-card" key={item.id} style={{position:'relative'}}><button type="button" className="icon-button" disabled={deleteAllBusy||deletingIds.includes(item.id)} onClick={()=>deleteOne(item)} aria-label={'Delete '+(item.garment_type||'garment study')} title="Delete saved deconstruction" style={{position:'absolute',right:10,top:10,zIndex:2,background:'rgba(15,16,18,.88)',color:'#fca5a5',border:'1px solid rgba(248,113,113,.35)'}}>{deletingIds.includes(item.id)?<span className="spinner" style={{width:14,height:14}}/>:<Trash2 size={15}/>}</button><div role="button" tabIndex={0} onClick={()=>navigate('/deconstructions/'+item.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')navigate('/deconstructions/'+item.id)}}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type||'Saved garment'}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type||'Garment study'}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></div></article>)}</div>}
   </div>;
 }

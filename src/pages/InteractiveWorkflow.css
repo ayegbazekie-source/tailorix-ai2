@@ -160,3 +160,17 @@
 
 /* Pattern Drafting: keep the Tailor Doctor available without occupying the workspace column */
 .page-doctor-launch{max-width:520px;margin:18px auto 8px}.worker-doctor-overlay{z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px}.worker-doctor-modal{width:min(720px,96vw);max-height:min(90dvh,900px);overflow:auto;padding:18px}.worker-doctor-modal>.blueprint-head{position:sticky;top:0;z-index:2;padding:4px 0 12px;background:#fff}.worker-doctor-modal .worker-doctor-card{width:100%;max-height:none;overflow:visible;border:0;padding:0;box-shadow:none}.worker-doctor-modal .worker-answer{max-height:48dvh;overflow:auto}@media(max-width:640px){.worker-doctor-overlay{padding:0}.worker-doctor-modal{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:14px}}
+
+/* Pattern-piece inspection and export */
+.pattern-piece-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pattern-piece-toolbar p{margin:5px 0 0;color:#777064;font-size:11px;line-height:1.5}
+.pattern-piece-toolbar>button{flex:0 0 auto}
+.pattern-piece-row-main{display:flex;align-items:center;gap:10px;min-width:0}
+.pattern-piece-row-main>img{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border:1px solid #e8e2d6;border-radius:8px;background:#fff}
+.pattern-piece-row.selected{box-shadow:inset 0 0 0 1px #b89a61}
+.pattern-piece-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pattern-piece-detail-heading h3{margin:4px 0 0}
+.pattern-piece-seams{margin-top:12px;padding:10px;border-radius:9px;background:#f7f5f0}
+.pattern-piece-seams b{font-size:10px}
+.pattern-piece-seams pre{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.5;color:#5c5549}
+@media(max-width:640px){.pattern-piece-toolbar{align-items:flex-start;flex-direction:column}.pattern-piece-toolbar>button{width:100%;justify-content:center}.pattern-piece-detail-heading{align-items:flex-start;flex-direction:column}.pattern-piece-detail-heading>button{width:100%;justify-content:center}}

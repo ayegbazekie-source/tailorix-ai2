@@ -17,7 +17,7 @@ function safeSvg(markup) {
   } catch { return ''; }
 }
 
-export default function WorkerReconstructionPanel({ record, pieces, user, profile, updateCredits, doctorOnly = false }) {
+export default function WorkerReconstructionPanel({ record, pieces, user, profile, updateCredits, doctorOnly = false, initialFocusPiece = '' }) {
   const [tap, setTap] = useState(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectionRect, setSelectionRect] = useState(null);
@@ -27,7 +27,7 @@ export default function WorkerReconstructionPanel({ record, pieces, user, profil
   const selectionStart = useRef(null);
   const [doctorActive, setDoctorActive] = useState(false);
   const [doctorOpen, setDoctorOpen] = useState(false);
-  const [focusPiece, setFocusPiece] = useState('');
+  const [focusPiece, setFocusPiece] = useState(initialFocusPiece);
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState(null);
   const [busy, setBusy] = useState(false);

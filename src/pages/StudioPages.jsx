@@ -148,10 +148,9 @@ export function HistoryPage(){
   const [deletingIds,setDeletingIds]=useState([]);
   const [deleteAllBusy,setDeleteAllBusy]=useState(false);const [deleteConfirmation,setDeleteConfirmation]=useState(null);
   useEffect(()=>{let live=true;getDeconstructions(user.id).then(data=>{if(live)setItems(data)}).catch(e=>{if(live)setError(e.message||'Unable to load history.')}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[user.id]);
-  const deleteOne=async(item)=>{
-    const label=item.garment_type||'this garment study';
-    if(!window.confirm('Permanently delete "'+label+'" from your history? This cannot be undone.'))return;
-    setError('');setDeletingIds(ids=>[...ids,item.id]);
+  const deleteOne=async(item)=>{setDeleteConfirmation({type:'one',item});};
+  const confirmDeleteOne=async(item)=>{
+    setDeleteConfirmation(null);setError('');setDeletingIds(ids=>[...ids,item.id]);
     try{await deleteDeconstruction(item.id,user.id);setItems(current=>current.filter(entry=>entry.id!==item.id));}
     catch(e){setError(String(e.message||'').includes('deconstruction_lookup_failed')?'Tailorix couldn’t verify this saved garment right now. Nothing was deleted. Please try again shortly.':'We couldn’t delete this garment. Your saved work is still safe. Please try again.');}
     finally{setDeletingIds(ids=>ids.filter(id=>id!==item.id));}

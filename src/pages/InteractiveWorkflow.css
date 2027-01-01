@@ -386,3 +386,51 @@
   .worker-doctor-modal>.blueprint-head{position:sticky;top:0;background:#fff}
   .worker-doctor-modal .worker-doctor-card textarea{max-height:28dvh}
 }
+
+
+/* Tailor Doctor mobile-safe scrolling: make the overlay the single vertical scroll owner. */
+.worker-doctor-overlay{
+  display:block;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding:16px;
+}
+.worker-doctor-overlay>.worker-doctor-modal{
+  display:flex;
+  flex-direction:column;
+  width:min(720px,100%);
+  height:auto;
+  min-height:0;
+  max-height:none;
+  margin:0 auto;
+  overflow:visible;
+  overscroll-behavior: auto;
+  touch-action:pan-y;
+}
+.worker-doctor-overlay>.worker-doctor-modal>.blueprint-head{
+  position:relative;
+  top:auto;
+  flex:0 0 auto;
+}
+.worker-doctor-overlay>.worker-doctor-modal>.worker-doctor-card{
+  flex:0 0 auto;
+  min-height:max-content;
+  overflow:visible;
+}
+@media(max-width:640px){
+  .worker-doctor-overlay{
+    padding:0;
+    min-height:100dvh;
+    min-height:100vh;
+  }
+  .worker-doctor-overlay>.worker-doctor-modal{
+    width:100%;
+    min-height:100dvh;
+    min-height:100vh;
+    padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+    border-radius:0;
+  }
+}

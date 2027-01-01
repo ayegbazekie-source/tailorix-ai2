@@ -146,26 +146,27 @@ export function HistoryPage(){
   const {user}=useAuth(); const navigate=useNavigate();
   const [items,setItems]=useState([]); const [busy,setBusy]=useState(true); const [error,setError]=useState('');
   const [deletingIds,setDeletingIds]=useState([]);
-  const [deleteAllBusy,setDeleteAllBusy]=useState(false);
+  const [deleteAllBusy,setDeleteAllBusy]=useState(false);const [deleteConfirmation,setDeleteConfirmation]=useState(null);
   useEffect(()=>{let live=true;getDeconstructions(user.id).then(data=>{if(live)setItems(data)}).catch(e=>{if(live)setError(e.message||'Unable to load history.')}).finally(()=>{if(live)setBusy(false)});return()=>{live=false}},[user.id]);
   const deleteOne=async(item)=>{
     const label=item.garment_type||'this garment study';
     if(!window.confirm('Permanently delete "'+label+'" from your history? This cannot be undone.'))return;
     setError('');setDeletingIds(ids=>[...ids,item.id]);
     try{await deleteDeconstruction(item.id,user.id);setItems(current=>current.filter(entry=>entry.id!==item.id));}
-    catch(e){setError(e.message||'Unable to delete this deconstruction.');}
+    catch(e){setError(String(e.message||'').includes('deconstruction_lookup_failed')?'Tailorix couldn’t verify this saved garment right now. Nothing was deleted. Please try again shortly.':'We couldn’t delete this garment. Your saved work is still safe. Please try again.');}
     finally{setDeletingIds(ids=>ids.filter(id=>id!==item.id));}
   };
-  const deleteAll=async()=>{
-    if(!items.length||!window.confirm('Permanently delete all '+items.length+' saved deconstructions? This cannot be undone.'))return;
-    setError('');setDeleteAllBusy(true);
+  const deleteAll=async()=>{if(items.length)setDeleteConfirmation({type:'all',count:items.length});};
+  const confirmDeleteAll=async()=>{
+    setDeleteConfirmation(null);setError('');setDeleteAllBusy(true);
     try{await deleteAllDeconstructions(user.id);setItems([]);}
-    catch(e){setError(e.message||'Unable to delete your history.');}
+    catch(e){setError(String(e.message||'').includes('deconstruction_lookup_failed')?'Tailorix couldn’t verify your saved garments right now. Nothing was deleted. Please try again shortly.':'We couldn’t delete your history. Your saved work is still safe. Please try again.');}
     finally{setDeleteAllBusy(false);}
   };
   return <div>
     <div className="page-heading"><div><span className="eyebrow">Your saved work</span><h1>Deconstruction history</h1><p>Open a saved garment to review its reconstruction and pattern pieces.</p></div><div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{items.length>0&&<button className="secondary-button" type="button" disabled={deleteAllBusy||deletingIds.length>0} onClick={deleteAll}><Trash2 size={15}/>{deleteAllBusy?'Deleting history…':'Delete all history'}</button>}<button className="primary-button" onClick={()=>navigate('/new')}><Plus size={16}/> New deconstruction</button></div></div>
-    {error&&<div className="error-banner" role="alert">{error}</div>}
+    {error&&<div className="history-action-error" role="alert"><strong>History wasn’t changed.</strong><span>{error}</span></div>}
+    {deleteConfirmation&&<div className="history-confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="history-confirm-title"><section className="history-confirm-card"><span className="history-confirm-icon"><Trash2 size={20}/></span><h2 id="history-confirm-title">{deleteConfirmation.type==='all'?'Delete all saved work?':'Delete this garment study?'}</h2><p>{deleteConfirmation.type==='all'?`You’re about to permanently delete ${deleteConfirmation.count} saved garment studies from your History.`:`You’re about to permanently delete “${deleteConfirmation.item.garment_type||'Garment study'}” from your History.`} This action cannot be undone.</p><div><button type="button" className="secondary-button" onClick={()=>setDeleteConfirmation(null)}>Keep my work</button><button type="button" className="danger-confirm-button" disabled={deleteAllBusy||deletingIds.length>0} onClick={()=>deleteConfirmation.type==='all'?confirmDeleteAll():confirmDeleteOne(deleteConfirmation.item)}>Delete permanently</button></div></section></div>}
     {busy?<div className="panel loading-panel"><span className="spinner"/></div>:items.length===0?<div className="empty-state"><FileImage size={28} style={{margin:'0 auto',color:'#9b7839'}}/><h3>No saved deconstructions yet</h3><p>Your completed garment studies will appear here.</p><button className="primary-button" onClick={()=>navigate('/new')}>Start a deconstruction <ArrowRight size={15}/></button></div>:<div className="history-grid">{items.map(item=><article className="history-card" key={item.id} style={{position:'relative'}}><button type="button" className="icon-button" disabled={deleteAllBusy||deletingIds.includes(item.id)} onClick={()=>deleteOne(item)} aria-label={'Delete '+(item.garment_type||'garment study')} title="Delete saved deconstruction" style={{position:'absolute',right:10,top:10,zIndex:2,background:'rgba(15,16,18,.88)',color:'#fca5a5',border:'1px solid rgba(248,113,113,.35)'}}>{deletingIds.includes(item.id)?<span className="spinner" style={{width:14,height:14}}/>:<Trash2 size={15}/>}</button><div role="button" tabIndex={0} onClick={()=>navigate('/deconstructions/'+item.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' ')navigate('/deconstructions/'+item.id)}}><div className="history-image">{item.original_image_url?<img src={item.original_image_url} alt={item.garment_type||'Saved garment'}/>:<Scissors size={27} color="#a18a5e"/>}</div><div className="history-content"><h3>{item.garment_type||'Garment study'}</h3><p>{dateLabel(item.created_at)} · {item.pieces?.length||0} pattern pieces</p></div></div></article>)}</div>}
   </div>;
 }

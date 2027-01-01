@@ -185,3 +185,16 @@
 .tailorix-assistant-sources .assistant-source-copy small{display:block;margin-top:3px;color:#817968;font-size:9px}
 .tailorix-assistant-sources a>span:last-child{color:#8a6a35;font-size:14px}
 @media(max-width:640px){.tailorix-assistant-answer{font-size:12px;line-height:1.75}.tailorix-assistant-answer h2{font-size:1.2em}.tailorix-assistant-answer h3{font-size:1.12em}.tailorix-assistant-answer ul,.tailorix-assistant-answer ol{padding-left:20px}}
+
+
+/* Tailorix Assistant: blue-tinted, blurred studio backdrop while the overlay is open. */
+.tailorix-assistant-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:79;
+  background:rgba(13,43,86,.42);
+  -webkit-backdrop-filter:blur(10px) saturate(.82);
+  backdrop-filter:blur(10px) saturate(.82);
+}
+.tailorix-assistant-panel{z-index:81}
+.tailorix-assistant-fab{z-index:82}

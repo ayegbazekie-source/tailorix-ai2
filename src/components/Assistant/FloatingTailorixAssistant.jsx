@@ -154,6 +154,7 @@ export default function FloatingTailorixAssistant() {
     <button type="button" className="tailorix-assistant-fab" onClick={()=>setOpen(v=>!v)} aria-label={open?'Close Tailorix AI Assistant':'Open Tailorix AI Assistant'} aria-expanded={open}>
       {open?<X size={21}/>:<><Bot size={20}/><span>AI Assistant</span></>}
     </button>
+    {open&&<div className="tailorix-assistant-backdrop" aria-hidden="true" onClick={()=>{setOpen(false);setExpanded(false)}}/>}
     {open&&<section className={`tailorix-assistant-panel${expanded ? " is-expanded" : ""}`} role="dialog" aria-modal="false" aria-label="Tailorix AI Assistant">
       <header className="tailorix-assistant-head">
         <div className="tailorix-assistant-avatar"><Bot size={19}/></div>

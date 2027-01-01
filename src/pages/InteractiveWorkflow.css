@@ -341,3 +341,48 @@
   }
   .worker-doctor-modal .worker-doctor-card{padding-bottom:8px}
 }
+
+
+/* Final Tailor Doctor modal scrolling rules — override legacy duplicate declarations. */
+.worker-doctor-modal{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  max-height:min(90dvh,900px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+}
+.worker-doctor-modal>.blueprint-head{flex:0 0 auto}
+.worker-doctor-modal>.worker-doctor-card{
+  flex:0 0 auto;
+  min-height:min-content;
+  overflow:visible;
+  touch-action:pan-y;
+}
+.worker-doctor-modal .worker-doctor-card textarea{
+  min-height:116px;
+  max-height:32dvh;
+  resize:vertical;
+  overflow-y:auto;
+  touch-action:pan-y;
+  font-size:16px;
+  line-height:1.5;
+}
+.worker-doctor-modal .worker-answer{max-height:none;overflow:visible}
+@media(max-width:640px){
+  .worker-doctor-overlay{align-items:stretch;justify-content:flex-start;overflow:hidden}
+  .worker-doctor-modal{
+    width:100%;
+    height:100dvh;
+    max-height:100dvh;
+    min-height:0;
+    border-radius:0;
+    padding:14px 14px calc(22px + env(safe-area-inset-bottom));
+  }
+  .worker-doctor-modal>.blueprint-head{position:sticky;top:0;background:#fff}
+  .worker-doctor-modal .worker-doctor-card textarea{max-height:28dvh}
+}

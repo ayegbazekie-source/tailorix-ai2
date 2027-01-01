@@ -259,3 +259,40 @@
 .worker-doctor-modal .worker-doctor-card>.primary-button{position:sticky;bottom:0;z-index:6;width:100%;min-height:48px;margin-top:10px;border:1px solid #171817;box-shadow:0 -8px 18px rgba(255,255,255,.92);background:#171817;color:#fff}
 .worker-doctor-modal .worker-doctor-card{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 @media(max-width:640px){.board-save-recovery{align-items:stretch;flex-direction:column}.board-save-recovery .secondary-button{width:100%;justify-content:center}.history-confirm-card{padding:20px}.history-confirm-card>div{flex-direction:column-reverse}.history-confirm-card>div button{width:100%;justify-content:center}}
+
+
+/* Unified Pattern Drafting + Pattern Board workspace */
+.pattern-drafting-page .workflow-stepper{margin-bottom:22px}
+.pattern-drafting-page .workflow-stepper .workflow-step{cursor:default}
+.pattern-drafting-page .pattern-board-workspace{margin-top:0}
+.pattern-drafting-page .pattern-board-piece-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.pattern-drafting-page .pattern-board-piece-summary article{color:#211f1a}
+.pattern-drafting-page .pattern-board-piece-summary strong{color:#211f1a}
+.pattern-drafting-page .pattern-board-piece-summary span,
+.pattern-drafting-page .pattern-board-piece-summary small{color:#514b40}
+.pattern-drafting-page .pattern-board-piece-summary p{color:#34312b}
+.pattern-drafting-page .pattern-board-construction ol{color:#34312b}
+.pattern-drafting-page .pattern-board-heading p,
+.pattern-drafting-page .pattern-board-disclaimer{color:#514b40}
+.pattern-drafting-page .pattern-canvas-toolbar p,
+.pattern-drafting-page .pattern-piece-toolbar p,
+.pattern-drafting-page .pattern-piece-information p,
+.pattern-drafting-page .pattern-piece-information small{color:#514b40}
+.pattern-drafting-page .pattern-piece-row{color:#25221d}
+.pattern-drafting-page .pattern-piece-row small{color:#514b40}
+.pattern-drafting-page .pattern-piece-information article{color:#25221d}
+.pattern-drafting-page .pattern-piece-information h3{color:#211f1a}
+.pattern-drafting-page .pattern-board-status{color:#5b431e}
+.pattern-drafting-page .pattern-doctor-only label{display:block;margin:14px 0 7px;color:#29251f;font-weight:750}
+.pattern-drafting-page .pattern-doctor-only select,
+.pattern-drafting-page .pattern-doctor-only textarea{width:100%;color:#211f1a;background:#fff;border:1px solid #bdb5a7;border-radius:11px}
+.pattern-drafting-page .pattern-doctor-only textarea{display:block;min-height:120px;padding:14px;margin:14px 0 10px;font:500 14px/1.55 inherit;resize:vertical}
+.pattern-drafting-page .pattern-doctor-only textarea::placeholder{color:#6a6256;opacity:1}
+.pattern-drafting-page .pattern-doctor-only .primary-button{width:100%;min-height:50px;justify-content:center}
+.pattern-drafting-page .pattern-doctor-only .worker-presets button{color:#29251f;background:#f7f4ed;border-color:#d2c8b6}
+.pattern-drafting-page .pattern-doctor-only .worker-presets button:focus-visible,
+.pattern-drafting-page .pattern-doctor-only textarea:focus-visible{outline:3px solid #b58b45;outline-offset:2px}
+@media(max-width:640px){
+ .pattern-drafting-page .pattern-board-piece-summary{grid-template-columns:1fr}
+ .pattern-drafting-page .pattern-doctor-only textarea{min-height:135px;font-size:16px}
+}

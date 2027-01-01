@@ -423,13 +423,13 @@
 @media(max-width:640px){
   .worker-doctor-overlay{
     padding:0;
-    min-height:100dvh;
     min-height:100vh;
+    min-height:100dvh;
   }
   .worker-doctor-overlay>.worker-doctor-modal{
     width:100%;
-    min-height:100dvh;
     min-height:100vh;
+    min-height:100dvh;
     padding:14px 14px calc(22px + env(safe-area-inset-bottom));
     border-radius:0;
   }

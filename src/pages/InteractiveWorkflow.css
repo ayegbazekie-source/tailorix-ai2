@@ -296,3 +296,48 @@
  .pattern-drafting-page .pattern-board-piece-summary{grid-template-columns:1fr}
  .pattern-drafting-page .pattern-doctor-only textarea{min-height:135px;font-size:16px}
 }
+
+
+/* Modal accessibility: blur the app behind overlays and keep long consultations scrollable. */
+.modal-backdrop{
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+}
+.worker-doctor-modal{
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-gutter:stable;
+}
+.worker-doctor-modal .worker-doctor-card{
+  min-height:0;
+  touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;
+}
+.worker-doctor-modal .worker-answer{
+  max-height:none;
+  overflow:visible;
+  overflow-wrap:anywhere;
+}
+.worker-consulting-status{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin:12px 0;
+  padding:13px 14px;
+  border:1px solid #e4d8bd;
+  border-radius:12px;
+  background:#faf7f0;
+  color:#28241d;
+}
+.worker-consulting-status .spinner{flex:0 0 19px;width:19px;height:19px;border-width:2px;margin-top:2px}
+.worker-consulting-status strong{display:block;font-size:12px;line-height:1.45;color:#28241d}
+.worker-consulting-status p{margin:3px 0 0;font-size:11px;line-height:1.55;color:#5c5549}
+@media(max-width:640px){
+  .worker-doctor-modal{
+    padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+  }
+  .worker-doctor-modal .worker-doctor-card{padding-bottom:8px}
+}

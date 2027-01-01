@@ -238,3 +238,24 @@
 .additional-view-thumbnails article>button{align-self:flex-start;border:0;background:transparent;color:#8b3d31;font-size:9px;font-weight:700;cursor:pointer}
 .additional-views-note{margin:12px 0 0;color:#625a4c;font-size:10px;line-height:1.55}
 .pattern-additional-views{margin:12px 0 18px}
+
+
+/* Contrast, save recovery and native-looking history confirmations */
+.step-forward-panel h2{color:#24211b!important;font-weight:800}
+.step-forward-panel p{color:#554f44!important;line-height:1.6}
+.board-save-recovery{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0;padding:15px 17px;border:1px solid #d8c79f;border-radius:13px;background:#faf6eb;color:#28251f}
+.board-save-recovery strong{display:block;color:#29251d;font-size:13px}
+.board-save-recovery p{margin:5px 0 0;color:#554d40;font-size:11px;line-height:1.55}
+.history-action-error{display:flex;flex-direction:column;gap:4px;margin:14px 0;padding:13px 15px;border:1px solid #e7c8c0;border-radius:12px;background:#fff4f1;color:#7a3429;font-size:12px;line-height:1.55}
+.history-action-error strong{color:#68291f}
+.history-confirm-backdrop{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:18px;background:rgba(14,16,20,.62);backdrop-filter:blur(5px)}
+.history-confirm-card{width:min(430px,100%);padding:23px;border:1px solid #e7e0d4;border-radius:18px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.24);color:#24211b}
+.history-confirm-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff0ed;color:#a23b2e}
+.history-confirm-card h2{margin:16px 0 7px;color:#211f1b;font-size:20px;font-weight:800}
+.history-confirm-card p{margin:0;color:#5d574d;font-size:13px;line-height:1.65}
+.history-confirm-card>div{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:22px}
+.danger-confirm-button{min-height:40px;padding:0 14px;border:1px solid #a6382b;border-radius:10px;background:#a6382b;color:#fff;font-size:12px;font-weight:750}
+.deconstruction-loading-estimate{margin:9px auto 0;max-width:460px;padding:10px 13px;border-radius:10px;background:#f7f4ec;color:#554b37;font-size:12px;line-height:1.55}
+.worker-doctor-modal .worker-doctor-card>.primary-button{position:sticky;bottom:0;z-index:6;width:100%;min-height:48px;margin-top:10px;border:1px solid #171817;box-shadow:0 -8px 18px rgba(255,255,255,.92);background:#171817;color:#fff}
+.worker-doctor-modal .worker-doctor-card{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(max-width:640px){.board-save-recovery{align-items:stretch;flex-direction:column}.board-save-recovery .secondary-button{width:100%;justify-content:center}.history-confirm-card{padding:20px}.history-confirm-card>div{flex-direction:column-reverse}.history-confirm-card>div button{width:100%;justify-content:center}}

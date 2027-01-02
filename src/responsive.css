@@ -1,0 +1,162 @@
+/* Responsive foundation for Tailorix Studio.
+   Layouts reflow at viewport breakpoints so browser zoom and narrow screens
+   remain usable without changing workflow or billing behaviour. */
+:root {
+  color-scheme: light;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+html {
+  min-width: 320px;
+  overflow-x: clip;
+  scroll-padding-top: 76px;
+}
+body, #root {
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+button, input, select, textarea {
+  min-width: 0;
+}
+button, a, input, select, textarea, summary {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid #a98543;
+  outline-offset: 3px;
+}
+.page-heading > *, .board-top > *, .worker-stage-heading > *,
+.worker-visual-grid > *, .worker-workspace > *, .atelier-main > * {
+  min-width: 0;
+}
+.page-heading h1, .board-top h1, .worker-stage-heading h2,
+.panel, .history-content, .piece-card, .blueprint-card {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .worker-visual-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .worker-visual-grid > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .upgrade-plans {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .atelier-shell {
+    min-height: 100dvh;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .atelier-main {
+    width: 100%;
+    max-width: 100%;
+    padding-left: clamp(12px, 3.5vw, 24px);
+    padding-right: clamp(12px, 3.5vw, 24px);
+  }
+  .form-layout, .board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .worker-visual-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .board-top, .page-heading {
+    align-items: stretch;
+  }
+  .board-actions {
+    justify-content: flex-start;
+  }
+  .modal-backdrop, .upgrade-backdrop {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    align-items: center;
+  }
+  .modal-content {
+    width: 100%;
+    max-height: calc(100dvh - 16px);
+    border-radius: 14px;
+  }
+  .upgrade-modal {
+    max-height: calc(100dvh - 16px);
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 520px) {
+  .topbar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .topbar-right {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .primary-button, .secondary-button {
+    min-height: 44px;
+  }
+  .form-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-actions > button {
+    width: 100%;
+  }
+  .history-grid, .pieces-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-card, .panel, .blueprint-card {
+    min-width: 0;
+  }
+  .topup-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .topup-card > button {
+    width: 100%;
+  }
+  .worker-stage-heading {
+    flex-wrap: wrap;
+  }
+  .additional-view-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .additional-view-controls > *,
+  .additional-view-controls select {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    gap: 6px;
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+  .brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+  .mobile-nav {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .mobile-nav a {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+}
+/* Respect reduced-motion preferences while preserving functional state changes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

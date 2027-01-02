@@ -198,3 +198,7 @@
 }
 .tailorix-assistant-panel{z-index:81}
 .tailorix-assistant-fab{z-index:82}
+
+
+/* Shared responsive layout rules */
+@import './responsive.css';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, BookOpen, ArrowRight, ArrowLeft, Bell, AlertTriangle } from 'lucide-react';
+import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, ArrowRight, ArrowLeft, Bell, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { initializePaystackCheckout } from '../../services/supabaseClient';
 import FloatingTailorixAssistant from '../Assistant/FloatingTailorixAssistant';
@@ -19,7 +19,6 @@ export function AppShell({ children }) {
   const tour=[['Welcome to your atelier','Studio is your home for recent garment studies. Start a new deconstruction whenever you are ready.'],['Deconstruct a garment','Open New, add your garment photo and measurements, then submit once. Tailorix prepares the reconstruction and pattern information.'],['Revisit saved studies','History keeps your saved deconstructions. Open a study to return to its reconstruction, drafting details and Pattern Board.'],['Your tailoring companion','Use the Tailorix Assistant for guidance. Your plan and remaining credits are in the header; select them to view plan options.']];
   React.useEffect(()=>{if(!tourKey)return;try{if(!localStorage.getItem(tourKey)){setTourStep(0);setTourOpen(true)}}catch{setTourOpen(true)}},[tourKey]);
   const finishTour=()=>{try{if(tourKey)localStorage.setItem(tourKey,'completed')}catch{}setTourOpen(false)};
-  const replayTour=()=>{setTourStep(0);setTourOpen(true)};
   React.useEffect(() => { const open = () => setUpgradeOpen(true); window.addEventListener('tailorix:upgrade', open); return () => window.removeEventListener('tailorix:upgrade', open); }, []);
   const tier = profile?.plan_tier || 'free';
   const tierLabel = tier === 'pro_max' ? 'PRO MAX' : tier.toUpperCase();

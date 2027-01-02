@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, BookOpen, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, BookOpen, ArrowRight, ArrowLeft, Bell, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { initializePaystackCheckout } from '../../services/supabaseClient';
 import FloatingTailorixAssistant from '../Assistant/FloatingTailorixAssistant';
@@ -11,6 +11,7 @@ export function AppShell({ children }) {
   const [checkoutBusy,setCheckoutBusy] = React.useState('');
   const [checkoutError,setCheckoutError] = React.useState('');
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+  const [creditsOpen, setCreditsOpen] = React.useState(false);
   const [tourOpen,setTourOpen]=React.useState(false);
   const [tourStep,setTourStep]=React.useState(0);
   const tourKey=user?.id ? 'tailorix:studio-tour:v1:'+user.id : '';
@@ -21,6 +22,11 @@ export function AppShell({ children }) {
   React.useEffect(() => { const open = () => setUpgradeOpen(true); window.addEventListener('tailorix:upgrade', open); return () => window.removeEventListener('tailorix:upgrade', open); }, []);
   const tier = profile?.plan_tier || 'free';
   const tierLabel = tier === 'pro_max' ? 'PRO MAX' : tier.toUpperCase();
+  const credits = Math.max(0, Number(profile?.credits_remaining ?? 10));
+  const monthlyAllowance = tier === 'pro_max' ? 180 : tier === 'pro' ? 60 : 10;
+  const lowCreditThreshold = Math.max(2, Math.ceil(monthlyAllowance * 0.2));
+  const isLowCredits = credits <= lowCreditThreshold;
+  const openUpgrade = () => { setCreditsOpen(false); setUpgradeOpen(true); };
   const location = useLocation();
   const navigate = useNavigate();
   const active = location.pathname === '/studio' ? 'studio' : location.pathname === '/new' ? 'new' : location.pathname === '/history' ? 'history' : 'studio';
@@ -30,10 +36,11 @@ export function AppShell({ children }) {
   return <div className="atelier-shell">
     <header className="topbar">
       <Link to="/studio" className="brand"><span className="brand-mark"><Scissors size={19} /></span><span>TAILORIX <small>AI</small></span></Link>
-      <div className="topbar-right"><button className="plan-credit-pill" onClick={() => setUpgradeOpen(true)}><Crown size={14}/><strong>{tierLabel}</strong><span>· {profile?.credits_remaining ?? 10} Credits</span></button><span className="user-chip"><UserRound size={15} /> <span>{user?.email?.split('@')[0] || 'Tailor'}</span></span><button className="icon-button" onClick={replayTour} aria-label="Replay Studio guide" title="Studio guide"><BookOpen size={16}/></button><button className="icon-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
+      <div className="topbar-right"><button className={`plan-credit-pill${isLowCredits ? ' is-low' : ''}`} onClick={() => isLowCredits ? setCreditsOpen(true) : setUpgradeOpen(true)} aria-label={isLowCredits ? `Low credits: ${credits} remaining. Open credit options` : `View ${tierLabel} plan and ${credits} remaining credits`}><Crown size={14}/><strong>{tierLabel}</strong><span>· {credits} Credits</span>{isLowCredits&&<AlertTriangle size={13} aria-hidden="true"/>}</button><span className="user-chip"><UserRound size={15} /> <span>{user?.email?.split('@')[0] || 'Tailor'}</span></span><button className="icon-button" onClick={replayTour} aria-label="Replay Studio guide" title="Studio guide"><BookOpen size={16}/></button><button className="icon-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
     </header>
     <main className="atelier-main">{children}</main>
 
+    {creditsOpen && <div className="upgrade-backdrop credit-alert-backdrop" role="dialog" aria-modal="true" aria-label="Low credit notification" onClick={() => setCreditsOpen(false)}><section className="credit-alert-modal" onClick={e => e.stopPropagation()}><header><div><span className="eyebrow">CREDIT ALERT · {tierLabel}</span><h2>{credits === 0 ? 'You are out of credits' : 'Your credits are running low'}</h2><p>You have <strong>{credits}</strong> of your plan’s {monthlyAllowance} credits remaining.</p></div><button className="icon-button" onClick={() => setCreditsOpen(false)} aria-label="Close credit alert"><X size={18}/></button></header>{tier === 'free' ? <><p className="credit-alert-copy">Top up with 30 extra credits, or move to Pro for a monthly allocation of 60 credits.</p><div className="credit-alert-actions"><button className="secondary-button" disabled={!!checkoutBusy} onClick={() => {setCreditsOpen(false);checkout('topup_30_ngn')}}>{checkoutBusy==='topup_30_ngn'?'Opening Paystack…':'Quick top-up · +30 credits'}</button><button className="primary-button" onClick={openUpgrade}>Explore Pro</button></div></> : tier === 'pro' ? <><p className="credit-alert-copy">Upgrade to Pro Max for 180 credits per month and access to the Pro Max features.</p><div className="credit-alert-actions"><button className="primary-button" onClick={openUpgrade}>Upgrade to Pro Max</button></div></> : <><p className="credit-alert-copy">You are on Pro Max. Your remaining balance is shown above. Monthly credits renew with your subscription; your exact renewal date is managed by your billing cycle.</p><div className="credit-alert-actions"><button className="secondary-button" onClick={() => setCreditsOpen(false)}>Continue working</button></div></>}{checkoutError&&<div className="error-banner" role="alert">{checkoutError}</div>}</section></div>}
     {upgradeOpen && <div className="upgrade-backdrop" role="dialog" aria-modal="true" aria-label="Upgrade plans" onClick={() => setUpgradeOpen(false)}>
       <section className="upgrade-modal" onClick={e => e.stopPropagation()}>
         <header><div><span className="eyebrow">Tailorix gateways</span><h2>Choose your atelier plan</h2><p>Included monthly credits, visual reconstruction and Tailor Doctor.</p></div><button className="icon-button" onClick={() => setUpgradeOpen(false)} aria-label="Close plans"><X size={18}/></button></header>
@@ -58,3 +65,17 @@ export function AppShell({ children }) {
     </nav>
   </div>;
 }
+
+
+/* Plan-aware low-credit notification */
+.plan-credit-pill.is-low{border-color:#c87942;background:#fff1e8;color:#713516}
+.plan-credit-pill.is-low svg:last-child{color:#b65b25}
+.credit-alert-backdrop{z-index:105}
+.credit-alert-modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e8e1d4;border-radius:18px;padding:clamp(20px,4vw,28px);color:#111;box-shadow:0 24px 90px #0005}
+.credit-alert-modal>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.credit-alert-modal h2{font:800 23px Manrope,sans-serif;color:#111;margin:8px 0}
+.credit-alert-modal header p,.credit-alert-copy{font-size:12px;line-height:1.7;color:#4a4a4a;margin:0}
+.credit-alert-modal header p strong{color:#111}
+.credit-alert-copy{margin-top:16px}
+.credit-alert-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+@media(max-width:520px){.credit-alert-actions{flex-direction:column}.credit-alert-actions button{width:100%}}

@@ -182,3 +182,26 @@ button, a, input, select, textarea, summary {
 .pattern-board-zoom .blueprint-head .icon-button{flex:0 0 40px;width:40px;height:40px;min-width:40px;background:#171717!important;color:#fff!important;border:2px solid #171717!important;opacity:1!important;box-shadow:0 2px 8px #0002}
 .pattern-board-zoom .blueprint-head .icon-button svg{width:20px;height:20px;stroke-width:2.8}
 .refinement-progress{padding:10px 12px;border-radius:9px;background:#f5f0e5;color:#514329;font-size:11px;line-height:1.6}
+
+/* Header layout: keep account controls grouped and the plan indicator separate. */
+.topbar{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(10px,2vw,24px)}
+.topbar-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.topbar-account{display:flex;align-items:center;gap:8px;min-width:0}
+.topbar-right .plan-credit-pill{flex:0 0 auto}
+.topbar-account .user-chip{min-width:0;max-width:190px;overflow:hidden}
+.topbar-account .user-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+ .topbar{height:auto;min-height:66px;grid-template-columns:minmax(0,1fr);row-gap:9px;padding:10px 14px}
+ .topbar-right{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:stretch;width:100%;gap:8px}
+ .topbar-account{grid-column:1;grid-row:1;justify-content:flex-start}
+ .topbar-right>.plan-credit-pill{grid-column:2;grid-row:1;max-width:100%;white-space:nowrap}
+ .topbar-account .user-chip{max-width:min(34vw,180px)}
+}
+@media(max-width:390px){
+ .topbar{padding-left:10px;padding-right:10px}
+ .topbar-right{gap:5px}
+ .topbar-account{gap:5px}
+ .topbar-account .user-chip{display:none}
+ .topbar-account .icon-button{width:34px;height:34px}
+ .topbar-right>.plan-credit-pill{font-size:9px;padding:6px 7px;gap:4px}
+}

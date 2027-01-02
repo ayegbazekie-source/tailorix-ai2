@@ -504,3 +504,68 @@
     max-height:25dvh;
   }
 }
+
+
+/* Tailor Doctor consultation: keep close control pinned while the conversation scrolls. */
+.worker-doctor-overlay{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:12px;
+}
+.worker-doctor-overlay>.worker-doctor-modal{
+  display:flex;
+  flex-direction:column;
+  width:min(720px,100%);
+  height:min(92dvh,900px);
+  max-height:calc(100dvh - 24px);
+  min-height:0;
+  margin:auto;
+  overflow:hidden;
+}
+.worker-doctor-overlay>.worker-doctor-modal>.blueprint-head{
+  position:relative;
+  top:auto;
+  flex:0 0 auto;
+  min-height:54px;
+  background:#fff;
+}
+.worker-doctor-overlay>.worker-doctor-modal>.worker-doctor-card{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom));
+}
+.worker-doctor-overlay .worker-doctor-card>.primary-button{
+  position:sticky;
+  bottom:0;
+}
+@media(max-width:640px){
+  .worker-doctor-overlay{
+    padding:8px;
+    align-items:center;
+  }
+  .worker-doctor-overlay>.worker-doctor-modal{
+    width:100%;
+    height:calc(100dvh - 16px);
+    max-height:calc(100dvh - 16px);
+    min-height:0;
+    border-radius:14px;
+    padding:12px;
+  }
+  .worker-doctor-overlay>.worker-doctor-modal>.blueprint-head{
+    position:relative;
+    top:auto;
+  }
+  .worker-doctor-overlay>.worker-doctor-modal>.worker-doctor-card{
+    min-height:0;
+    overflow-y:auto;
+  }
+}

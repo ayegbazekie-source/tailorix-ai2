@@ -202,3 +202,5 @@
 
 /* Shared responsive layout rules */
 @import './responsive.css';
+
+@import './studio-onboarding.css';

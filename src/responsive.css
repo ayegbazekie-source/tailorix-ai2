@@ -183,25 +183,78 @@ button, a, input, select, textarea, summary {
 .pattern-board-zoom .blueprint-head .icon-button svg{width:20px;height:20px;stroke-width:2.8}
 .refinement-progress{padding:10px 12px;border-radius:9px;background:#f5f0e5;color:#514329;font-size:11px;line-height:1.6}
 
-/* Header layout: keep account controls grouped and the plan indicator separate. */
-.topbar{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(10px,2vw,24px)}
-.topbar-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
-.topbar-account{display:flex;align-items:center;gap:8px;min-width:0}
-.topbar-right .plan-credit-pill{flex:0 0 auto}
-.topbar-account .user-chip{min-width:0;max-width:190px;overflow:hidden}
-.topbar-account .user-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Mobile header: preserve the original single-row brand/header arrangement.
+   Collapse only the username capsule; keep guide, sign-out and plan controls visible. */
 @media(max-width:760px){
- .topbar{height:auto;min-height:66px;grid-template-columns:minmax(0,1fr);row-gap:9px;padding:10px 14px}
- .topbar-right{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:stretch;width:100%;gap:8px}
- .topbar-account{grid-column:1;grid-row:1;justify-content:flex-start}
- .topbar-right>.plan-credit-pill{grid-column:2;grid-row:1;max-width:100%;white-space:nowrap}
- .topbar-account .user-chip{max-width:min(34vw,180px)}
+ .topbar{
+   display:flex!important;
+   flex-wrap:nowrap!important;
+   align-items:center!important;
+   justify-content:space-between!important;
+   gap:8px!important;
+   height:66px!important;
+   min-height:66px!important;
+   padding:0 12px!important;
+ }
+ .topbar .brand{flex:0 1 auto;min-width:0;white-space:nowrap;gap:7px}
+ .topbar-right{
+   display:flex!important;
+   flex:0 0 auto!important;
+   flex-direction:row!important;
+   flex-wrap:nowrap!important;
+   align-items:center!important;
+   justify-content:flex-end!important;
+   width:auto!important;
+   min-width:0!important;
+   gap:6px!important;
+ }
+ .topbar-account{display:contents!important}
+ .topbar-account .user-chip{display:none!important}
+ .topbar-account .icon-button{display:grid!important;flex:0 0 34px!important;width:34px!important;height:34px!important}
+ .topbar-right>.plan-credit-pill{
+   order:-1;
+   flex:0 1 auto!important;
+   min-width:0!important;
+   max-width:none!important;
+   white-space:nowrap!important;
+   padding:7px 8px!important;
+   font-size:9px!important;
+   gap:4px!important;
+ }
 }
 @media(max-width:390px){
- .topbar{padding-left:10px;padding-right:10px}
- .topbar-right{gap:5px}
- .topbar-account{gap:5px}
- .topbar-account .user-chip{display:none}
- .topbar-account .icon-button{width:34px;height:34px}
- .topbar-right>.plan-credit-pill{font-size:9px;padding:6px 7px;gap:4px}
+ .topbar{padding-left:8px!important;padding-right:8px!important;gap:5px!important}
+ .topbar .brand{font-size:12px;gap:5px}
+ .topbar .brand-mark{width:32px;height:32px}
+ .topbar-right{gap:4px!important}
+ .topbar-account .icon-button{flex-basis:32px!important;width:32px!important;height:32px!important}
+ .topbar-right>.plan-credit-pill{padding:6px!important;font-size:8px!important}
+}
+/* Keep close actions unmistakable in both Pattern Board and Tailor Doctor overlays. */
+.pattern-board-zoom>.blueprint-head>button.icon-button,
+.worker-doctor-modal>.blueprint-head>button.icon-button{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 42px!important;
+ width:42px!important;
+ height:42px!important;
+ min-width:42px!important;
+ min-height:42px!important;
+ padding:0!important;
+ border:2px solid #171717!important;
+ border-radius:11px!important;
+ background:#171717!important;
+ color:#fff!important;
+ opacity:1!important;
+ visibility:visible!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.22)!important;
+}
+.pattern-board-zoom>.blueprint-head>button.icon-button svg,
+.worker-doctor-modal>.blueprint-head>button.icon-button svg{
+ width:21px!important;height:21px!important;
+ color:#fff!important;stroke:#fff!important;stroke-width:3!important;opacity:1!important;
+}
+.worker-doctor-modal>.blueprint-head{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:54px;
 }

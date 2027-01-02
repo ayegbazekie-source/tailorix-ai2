@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown } from 'lucide-react';
+import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, BookOpen, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { initializePaystackCheckout } from '../../services/supabaseClient';
 import FloatingTailorixAssistant from '../Assistant/FloatingTailorixAssistant';
@@ -11,6 +11,13 @@ export function AppShell({ children }) {
   const [checkoutBusy,setCheckoutBusy] = React.useState('');
   const [checkoutError,setCheckoutError] = React.useState('');
   const [upgradeOpen, setUpgradeOpen] = React.useState(false);
+  const [tourOpen,setTourOpen]=React.useState(false);
+  const [tourStep,setTourStep]=React.useState(0);
+  const tourKey=user?.id ? 'tailorix:studio-tour:v1:'+user.id : '';
+  const tour=[['Welcome to your atelier','Studio is your home for recent garment studies. Start a new deconstruction whenever you are ready.'],['Deconstruct a garment','Open New, add your garment photo and measurements, then submit once. Tailorix prepares the reconstruction and pattern information.'],['Revisit saved studies','History keeps your saved deconstructions. Open a study to return to its reconstruction, drafting details and Pattern Board.'],['Your tailoring companion','Use the Tailorix Assistant for guidance. Your plan and remaining credits are in the header; select them to view plan options.']];
+  React.useEffect(()=>{if(!tourKey)return;try{if(!localStorage.getItem(tourKey)){setTourStep(0);setTourOpen(true)}}catch{setTourOpen(true)}},[tourKey]);
+  const finishTour=()=>{try{if(tourKey)localStorage.setItem(tourKey,'completed')}catch{}setTourOpen(false)};
+  const replayTour=()=>{setTourStep(0);setTourOpen(true)};
   React.useEffect(() => { const open = () => setUpgradeOpen(true); window.addEventListener('tailorix:upgrade', open); return () => window.removeEventListener('tailorix:upgrade', open); }, []);
   const tier = profile?.plan_tier || 'free';
   const tierLabel = tier === 'pro_max' ? 'PRO MAX' : tier.toUpperCase();
@@ -23,7 +30,7 @@ export function AppShell({ children }) {
   return <div className="atelier-shell">
     <header className="topbar">
       <Link to="/studio" className="brand"><span className="brand-mark"><Scissors size={19} /></span><span>TAILORIX <small>AI</small></span></Link>
-      <div className="topbar-right"><button className="plan-credit-pill" onClick={() => setUpgradeOpen(true)}><Crown size={14}/><strong>{tierLabel}</strong><span>· {profile?.credits_remaining ?? 10} Credits</span></button><span className="user-chip"><UserRound size={15} /> <span>{user?.email?.split('@')[0] || 'Tailor'}</span></span><button className="icon-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
+      <div className="topbar-right"><button className="plan-credit-pill" onClick={() => setUpgradeOpen(true)}><Crown size={14}/><strong>{tierLabel}</strong><span>· {profile?.credits_remaining ?? 10} Credits</span></button><span className="user-chip"><UserRound size={15} /> <span>{user?.email?.split('@')[0] || 'Tailor'}</span></span><button className="icon-button" onClick={replayTour} aria-label="Replay Studio guide" title="Studio guide"><BookOpen size={16}/></button><button className="icon-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
     </header>
     <main className="atelier-main">{children}</main>
 
@@ -42,6 +49,7 @@ export function AppShell({ children }) {
         <p className="upgrade-footnote">Credit costs: 5 for 2D deconstruction · 12 for 3D reconstruction · 1 per Tailor Doctor zoom.</p>
       </section>
     </div>}
+    {tourOpen && <div className="studio-tour-backdrop" role="dialog" aria-modal="true" aria-label="Tailorix Studio introduction"><section className="studio-tour-card"><div className="studio-tour-top"><span className="eyebrow">TAILORIX STUDIO · QUICK TOUR</span><button className="icon-button" onClick={finishTour} aria-label="Skip tutorial"><X size={17}/></button></div><div className="studio-tour-progress">{tour.map((item,i)=><span key={item[0]} className={i<=tourStep?"complete":""}/>)}</div><span className="eyebrow">STEP 0{tourStep+1} · {tourStep+1} OF {tour.length}</span><h2>{tour[tourStep][0]}</h2><p>{tour[tourStep][1]}</p><div className="studio-tour-footer"><button className="text-button" onClick={finishTour}>Skip tour</button><div>{tourStep>0&&<button className="secondary-button" onClick={()=>setTourStep(v=>v-1)}><ArrowLeft size={15}/> Back</button>}<button className="primary-button" onClick={()=>tourStep===tour.length-1?finishTour():setTourStep(v=>v+1)}>{tourStep===tour.length-1?"Finish":"Next"} <ArrowRight size={15}/></button></div></div></section></div>}
     <FloatingTailorixAssistant />
     <nav className="mobile-nav">
       <Link className={active === 'studio' ? 'active' : ''} to="/studio"><LayoutDashboard size={19} /><span>Studio</span></Link>

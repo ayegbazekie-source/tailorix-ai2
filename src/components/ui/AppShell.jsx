@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, BookOpen, ArrowRight, ArrowLeft, Bell, AlertTriangle } from 'lucide-react';
+import { Scissors, Plus, LayoutDashboard, LogOut, UserRound, X, Crown, ArrowRight, ArrowLeft, Bell, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { initializePaystackCheckout } from '../../services/supabaseClient';
 import FloatingTailorixAssistant from '../Assistant/FloatingTailorixAssistant';
@@ -14,11 +14,11 @@ export function AppShell({ children }) {
   const [creditsOpen, setCreditsOpen] = React.useState(false);
   const [tourOpen,setTourOpen]=React.useState(false);
   const [tourStep,setTourStep]=React.useState(0);
+  const [mobileUserExpanded,setMobileUserExpanded]=React.useState(false);
   const tourKey=user?.id ? 'tailorix:studio-tour:v1:'+user.id : '';
   const tour=[['Welcome to your atelier','Studio is your home for recent garment studies. Start a new deconstruction whenever you are ready.'],['Deconstruct a garment','Open New, add your garment photo and measurements, then submit once. Tailorix prepares the reconstruction and pattern information.'],['Revisit saved studies','History keeps your saved deconstructions. Open a study to return to its reconstruction, drafting details and Pattern Board.'],['Your tailoring companion','Use the Tailorix Assistant for guidance. Your plan and remaining credits are in the header; select them to view plan options.']];
   React.useEffect(()=>{if(!tourKey)return;try{if(!localStorage.getItem(tourKey)){setTourStep(0);setTourOpen(true)}}catch{setTourOpen(true)}},[tourKey]);
   const finishTour=()=>{try{if(tourKey)localStorage.setItem(tourKey,'completed')}catch{}setTourOpen(false)};
-  const replayTour=()=>{setTourStep(0);setTourOpen(true)};
   React.useEffect(() => { const open = () => setUpgradeOpen(true); window.addEventListener('tailorix:upgrade', open); return () => window.removeEventListener('tailorix:upgrade', open); }, []);
   const tier = profile?.plan_tier || 'free';
   const tierLabel = tier === 'pro_max' ? 'PRO MAX' : tier.toUpperCase();
@@ -36,7 +36,7 @@ export function AppShell({ children }) {
   return <div className="atelier-shell">
     <header className="topbar">
       <Link to="/studio" className="brand"><span className="brand-mark"><Scissors size={19} /></span><span>TAILORIX <small>AI</small></span></Link>
-      <div className="topbar-right"><div className="topbar-account"><span className="user-chip"><UserRound size={15} /> <span>{user?.email?.split('@')[0] || 'Tailor'}</span></span><button className="icon-button" onClick={replayTour} aria-label="Replay Studio guide" title="Studio guide"><BookOpen size={16}/></button><button className="icon-button signout-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div><button className={`plan-credit-pill${isLowCredits ? ' is-low' : ''}`} onClick={() => isLowCredits ? setCreditsOpen(true) : setUpgradeOpen(true)} aria-label={isLowCredits ? `Low credits: ${credits} remaining. Open credit options` : `View ${tierLabel} plan and ${credits} remaining credits`}><Crown size={14}/><strong>{tierLabel}</strong><span>· {credits} Credits</span>{isLowCredits&&<AlertTriangle size={13} aria-hidden="true"/>}</button></div>
+      <div className="topbar-right"><button className={`plan-credit-pill${isLowCredits ? ' is-low' : ''}`} onClick={() => isLowCredits ? setCreditsOpen(true) : setUpgradeOpen(true)} aria-label={isLowCredits ? `Low credits: ${credits} remaining. Open credit options` : `View ${tierLabel} plan and ${credits} remaining credits`}><Crown size={14}/><strong>{tierLabel}</strong><span>· {credits} Credits</span>{isLowCredits&&<AlertTriangle size={13} aria-hidden="true"/>}</button><div className={`user-chip user-chip-collapsible${mobileUserExpanded ? ' is-expanded' : ''}`}><button className="user-chip-toggle" onClick={()=>setMobileUserExpanded(v=>!v)} aria-label={mobileUserExpanded ? "Collapse account name" : "Expand account name"} aria-expanded={mobileUserExpanded}><UserRound size={15}/><span>{user?.email?.split('@')[0] || 'Tailor'}</span></button></div><button className="icon-button signout-button" onClick={leave} aria-label="Sign out" title="Sign out"><LogOut size={17} /></button></div>
     </header>
     <main className="atelier-main">{children}</main>
 

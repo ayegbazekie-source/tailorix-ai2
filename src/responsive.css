@@ -258,3 +258,106 @@ button, a, input, select, textarea, summary {
  display:flex;align-items:center;justify-content:space-between;gap:12px;
  min-height:54px;
 }
+
+
+/* Header restored to the original reference order:
+   brand | plan/credits | username capsule | sign out.
+   Only the username capsule collapses on mobile. */
+.topbar{
+ display:flex!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:12px!important;
+ min-width:0;
+}
+.topbar-right{
+ display:flex!important;
+ flex:0 0 auto!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-end!important;
+ gap:8px!important;
+ min-width:0;
+ width:auto!important;
+}
+.topbar-right>.plan-credit-pill{order:0!important;flex:0 0 auto!important}
+.user-chip-collapsible{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:8px!important;
+ min-width:0;
+ max-width:190px;
+ padding:0 12px;
+}
+.user-chip-toggle{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-width:0;
+ min-height:38px;
+ padding:0;
+ border:0;
+ background:transparent;
+ color:inherit;
+ font:inherit;
+ cursor:pointer;
+}
+.user-chip-toggle>span{
+ display:block;
+ max-width:145px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+@media(max-width:760px){
+ .topbar{
+  height:66px!important;
+  min-height:66px!important;
+  padding:0 12px!important;
+  gap:8px!important;
+ }
+ .topbar .brand{flex:0 1 auto!important;min-width:0!important}
+ .topbar-right{flex:0 0 auto!important;gap:7px!important}
+ .topbar-right>.plan-credit-pill{
+  padding:7px 9px!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+ }
+ .user-chip-collapsible{
+  width:38px!important;
+  height:38px!important;
+  max-width:38px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border-radius:22px!important;
+  transition:width .18s ease,max-width .18s ease,padding .18s ease;
+ }
+ .user-chip-collapsible .user-chip-toggle{width:100%;min-height:38px;padding:0 10px}
+ .user-chip-collapsible .user-chip-toggle>span{display:none}
+ .user-chip-collapsible.is-expanded{
+  width:min(42vw,180px)!important;
+  max-width:min(42vw,180px)!important;
+  padding:0 10px!important;
+ }
+ .user-chip-collapsible.is-expanded .user-chip-toggle{justify-content:flex-start}
+ .user-chip-collapsible.is-expanded .user-chip-toggle>span{display:block;max-width:calc(42vw - 48px)}
+ .topbar-right>.signout-button{
+  display:grid!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+ }
+}
+@media(max-width:390px){
+ .topbar{padding-left:9px!important;padding-right:9px!important;gap:5px!important}
+ .topbar .brand{font-size:12px!important;gap:5px!important}
+ .topbar .brand-mark{width:32px!important;height:32px!important}
+ .topbar-right{gap:5px!important}
+ .topbar-right>.plan-credit-pill{font-size:9px!important;padding:6px 7px!important;gap:4px!important}
+ .user-chip-collapsible{width:34px!important;height:34px!important}
+ .user-chip-collapsible .user-chip-toggle{min-height:34px}
+ .topbar-right>.signout-button{flex-basis:34px!important;width:34px!important;height:34px!important}
+}

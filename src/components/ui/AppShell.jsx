@@ -65,17 +65,3 @@ export function AppShell({ children }) {
     </nav>
   </div>;
 }
-
-
-/* Plan-aware low-credit notification */
-.plan-credit-pill.is-low{border-color:#c87942;background:#fff1e8;color:#713516}
-.plan-credit-pill.is-low svg:last-child{color:#b65b25}
-.credit-alert-backdrop{z-index:105}
-.credit-alert-modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e8e1d4;border-radius:18px;padding:clamp(20px,4vw,28px);color:#111;box-shadow:0 24px 90px #0005}
-.credit-alert-modal>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
-.credit-alert-modal h2{font:800 23px Manrope,sans-serif;color:#111;margin:8px 0}
-.credit-alert-modal header p,.credit-alert-copy{font-size:12px;line-height:1.7;color:#4a4a4a;margin:0}
-.credit-alert-modal header p strong{color:#111}
-.credit-alert-copy{margin-top:16px}
-.credit-alert-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
-@media(max-width:520px){.credit-alert-actions{flex-direction:column}.credit-alert-actions button{width:100%}}

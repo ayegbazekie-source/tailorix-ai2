@@ -121,7 +121,6 @@ export async function createDeconstruction({userId,garmentType,measurements,tail
   }
   const startedAt=Date.now();
   let consecutiveNetworkErrors=0;
-  let authRefreshAttempted=false;
   while(Date.now()-startedAt<15*60*1000){
     await wait(2500);
     try{
@@ -130,7 +129,6 @@ export async function createDeconstruction({userId,garmentType,measurements,tail
       if(statusResponse.status===401){
         headers=await getSubscriptionAuthHeaders({forceRefresh:true});
         statusResponse=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs/${encodeURIComponent(jobId)}`,{method:'GET',headers});
-        authRefreshAttempted=true;
       }
       if(statusResponse.status===401){
         const authError=new Error('Tailorix could not re-authenticate this session to retrieve the running job. The job ID has been preserved; sign in again and retry to resume checking it without submitting another job.');
@@ -140,7 +138,6 @@ export async function createDeconstruction({userId,garmentType,measurements,tail
       }
       const status=await readSubscriptionApi(statusResponse,'Deconstruction status');
       consecutiveNetworkErrors=0;
-      authRefreshAttempted=false;
       if(typeof onJobUpdate==='function')onJobUpdate(status);
       if(status.status==='completed'){
         const result=status.result;

@@ -110,7 +110,16 @@ export async function createDeconstruction({userId,garmentType,measurements,tail
   while(Date.now()-startedAt<15*60*1000){
     await wait(2500);
     try{
-      const statusResponse=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs/${encodeURIComponent(job.jobId)}`,{method:'GET',headers});
+      // Refresh the session headers for each poll; a long job can outlive the
+      // token used at submission, and Supabase may rotate it in the meantime.
+      let pollHeaders=await getSubscriptionAuthHeaders();
+      let statusResponse=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs/${encodeURIComponent(job.jobId)}`,{method:'GET',headers:pollHeaders});
+      if(statusResponse.status===401){
+        const refreshed=await supabase.auth.refreshSession();
+        if(refreshed.error)throw refreshed.error;
+        pollHeaders=await getSubscriptionAuthHeaders();
+        statusResponse=await fetch(`${API_BASE_URL}/api/v1/deconstruct/jobs/${encodeURIComponent(job.jobId)}`,{method:'GET',headers:pollHeaders});
+      }
       const status=await readSubscriptionApi(statusResponse,'Deconstruction status');
       consecutiveNetworkErrors=0;
       if(typeof onJobUpdate==='function')onJobUpdate(status);

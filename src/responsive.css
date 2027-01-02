@@ -160,3 +160,25 @@ button, a, input, select, textarea, summary {
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep the compact header usable at browser zoom and narrow viewport widths. */
+.topbar{min-width:0;gap:10px}
+.topbar-right{min-width:0;max-width:100%;flex:1 1 auto;gap:7px}
+.topbar-right .plan-credit-pill{flex:0 1 auto;min-width:0;white-space:nowrap}
+.topbar-right .user-chip{min-width:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-right .icon-button{flex:0 0 38px}
+@media(max-width:600px){
+ .topbar{align-items:center;flex-wrap:wrap}
+ .topbar-right{flex:1 1 100%;justify-content:flex-end;flex-wrap:nowrap;gap:6px}
+ .topbar-right .user-chip{display:none}
+ .topbar-right .plan-credit-pill{font-size:10px;padding:7px 9px}
+}
+@media(max-width:380px){
+ .topbar-right .plan-credit-pill{font-size:9px;gap:4px;padding:6px}
+ .topbar-right .icon-button{flex-basis:34px;width:34px;height:34px}
+}
+/* High-contrast close action in the enlarged Pattern Board dialog. */
+.pattern-board-zoom .blueprint-head{position:sticky;top:0;z-index:2;background:#fff}
+.pattern-board-zoom .blueprint-head .icon-button{flex:0 0 40px;width:40px;height:40px;min-width:40px;background:#171717!important;color:#fff!important;border:2px solid #171717!important;opacity:1!important;box-shadow:0 2px 8px #0002}
+.pattern-board-zoom .blueprint-head .icon-button svg{width:20px;height:20px;stroke-width:2.8}
+.refinement-progress{padding:10px 12px;border-radius:9px;background:#f5f0e5;color:#514329;font-size:11px;line-height:1.6}
